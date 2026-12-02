@@ -22,6 +22,7 @@ export function SalesDocumentDetail({id}:{id:string}) {
   const [sending,setSending]=useState(false);
   const [fullCreditOpen,setFullCreditOpen]=useState(new URLSearchParams(window.location.search).get('credit')==='1');
   const [creditBusy,setCreditBusy]=useState(false);
+  const [createdCreditId,setCreatedCreditId]=useState<string|null>(null);
   const [settlement,setSettlement]=useState<{credited_amount:number;amount_due:number;settlement_status:string}|null>(null);
   const [issuing,setIssuing]=useState(false);
   const [creditCode,setCreditCode]=useState('');
@@ -30,7 +31,7 @@ export function SalesDocumentDetail({id}:{id:string}) {
   const [email,setEmail]=useState({to:'',cc:'',bcc:'',subject:'',body:''});
   const [template,setTemplate]=useState<(SalesPdfTemplate&{logo_path?:string|null})>({});
   const load=async()=>{const{data,error}=await supabase.from('sales_documents').select('*,customer:counterparties(*)').eq('id',id).single();if(error)return setMsg(error.message);if(workspace?.country==='AE' && data.status==='draft' && data.document_type!=='quote'){const preview=await supabase.rpc('einvoice_preparation_context',{p_document_id:id});if(!preview.error&&preview.data){data.einvoice_metadata=preview.data.metadata;data.issuer_snapshot={legal_name:workspace.legal_name,profile:preview.data.profile,einvoice_settings:preview.data.settings};data.customer_snapshot=preview.data.customer;const bank=await supabase.from('company_bank_accounts').select('*').eq('workspace_id',data.workspace_id).eq('is_active',true).order('is_default',{ascending:false}).order('created_at').limit(1).maybeSingle();data.bank_snapshot=bank.data;}}setDoc(data as Doc);if(data.document_type==='invoice'){const balance=await supabase.from('v_invoice_balances').select('credited_amount,amount_due,settlement_status').eq('invoice_id',id).maybeSingle();setSettlement(balance.data);}else setSettlement(null);const templateQuery=data.template_id?supabase.from('document_templates').select('*').eq('id',data.template_id).maybeSingle():supabase.from('document_templates').select('*').eq('workspace_id',data.workspace_id).eq('document_type',data.document_type).eq('is_default',true).limit(1).maybeSingle();const [lineResult,templateResult]=await Promise.all([supabase.from('sales_document_lines').select('*').eq('document_id',id).order('line_no'),templateQuery]);if(lineResult.error)setMsg(lineResult.error.message);else setLines((lineResult.data||[])as Line[]);if(templateResult.data)setTemplate(templateResult.data as SalesPdfTemplate&{logo_path?:string|null})};
-  useEffect(()=>{void load()},[id]);
+  useEffect(()=>{setCreatedCreditId(null);void load()},[id]);
   const rpc=async(name:string,args:any)=>{const{error}=await supabase.rpc(name,args);if(error)setMsg(error.message);else{setMsg('Saved.');void load()}};
   const convert=()=>rpc('convert_quote_to_invoice',{p_quote_id:id,p_fraction:Number(fraction)/100,p_issue_date:new Date().toISOString().slice(0,10),p_due_date:null});
   const createCredit=async()=>{const input=prompt('Percentage of the original invoice to credit (1–100)', '100');if(input===null)return;const percentage=Number(input);if(!Number.isFinite(percentage)||percentage<=0||percentage>100){setMsg('Enter a percentage greater than 0 and no more than 100.');return;}const{data,error}=await supabase.rpc('create_credit_note',{p_invoice_id:id,p_fraction:percentage/100,p_issue_date:new Date().toISOString().slice(0,10)});if(error){setMsg(error.message);return;}window.history.pushState({},'',`/sales-documents/${data}`);window.dispatchEvent(new PopStateEvent('popstate'));};
@@ -53,8 +54,7 @@ export function SalesDocumentDetail({id}:{id:string}) {
       const issued=await supabase.rpc('issue_sales_document',{p_document_id:id});
       if (issued.error) throw issued.error;
       await load();
-      openComposer();
-      setMsg('Credit note issued. Review the email before sending.');
+      setMsg('Credit note issued. No email was sent. Use Compose email whenever you want to send it.');
     } catch (error) {
       setMsg((error as {message?:string})?.message || 'Could not issue the credit note.');
       await load();
@@ -64,49 +64,20 @@ export function SalesDocumentDetail({id}:{id:string}) {
   };
   const creditInFull = async () => {
     if (!doc || creditBusy) return;
-    const recipient=String(doc.customer?.email || doc.customer_snapshot?.email || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-      setMsg('Add a valid customer email address before crediting and sending.');
-      return;
-    }
     setCreditBusy(true);
     setMsg('Issuing credit note…');
-    let creditId: string | null = null;
     try {
       const result=await supabase.rpc('credit_invoice_in_full',{
         p_invoice_id:id,p_reason_code:creditCode,p_reason:creditReason.trim(),
         p_issue_date:new Date().toLocaleDateString('en-CA'),
       });
       if (result.error) throw result.error;
-      creditId=result.data;
-      const creditResult=await supabase.from('sales_documents').select('*,customer:counterparties(*)').eq('id',creditId).single();
-      if (creditResult.error) throw creditResult.error;
-      const credit=creditResult.data;
-      const [lineResult,templateResult,outboxResult]=await Promise.all([
-        supabase.from('sales_document_lines').select('*').eq('document_id',creditId).order('line_no'),
-        supabase.from('document_templates').select('*').eq('workspace_id',doc.workspace_id).eq('document_type','credit_note').eq('is_default',true).limit(1).maybeSingle(),
-        supabase.from('email_outbox').select('id,status').eq('document_id',creditId).in('status',['sent','sending']).limit(1).maybeSingle(),
-      ]);
-      if (lineResult.error) throw lineResult.error;
-      if (templateResult.error) throw templateResult.error;
-      if (outboxResult.error) throw outboxResult.error;
-      if (outboxResult.data) {
-        setMsg(outboxResult.data.status==='sent'?'Invoice fully credited. The credit note has already been sent.':'Invoice fully credited. Credit-note delivery is already in progress; check email history before resending.');
-      } else {
-        const creditTemplate=templateResult.data || {};
-        const logo_data_url=await loadDocumentLogo(creditTemplate.logo_path);
-        const pdf=createSalesDocumentPdf(credit,lineResult.data || [],workspace?.legal_name || 'Company',{...creditTemplate,logo_data_url});
-        setMsg('Invoice fully credited. Sending credit note…');
-        const sent=await supabase.functions.invoke('send-sales-document',{body:{
-          document_id:creditId,pdf_base64:pdfBase64(pdf),file_name:`${credit.document_number}.pdf`,to_address:recipient,full_credit_delivery:true,
-        }});
-        if (sent.error || sent.data?.error) throw new Error(sent.data?.error || sent.error?.message);
-        setMsg(`Invoice fully credited. Credit note ${credit.document_number} sent to ${recipient}.`);
-      }
+      setCreatedCreditId(result.data);
+      setMsg('Invoice fully credited. No email was sent. Open the credit note to download it or send it manually.');
       setFullCreditOpen(false);
       await load();
     } catch (error) {
-      setMsg(`${creditId?'Invoice fully credited, but email delivery could not be confirmed. Retry to reuse the same credit note. ':''}${(error as {message?:string})?.message || 'Could not credit the invoice.'}`);
+      setMsg((error as {message?:string})?.message || 'Could not credit the invoice.');
     } finally { setCreditBusy(false); }
   };
   const replacementDraft = async () => {
@@ -138,7 +109,7 @@ export function SalesDocumentDetail({id}:{id:string}) {
     <button className="text-sm text-blue-600 mb-4" onClick={()=>history.back()}>← Back</button>
     <div className="bg-white border rounded-2xl p-4 sm:p-7">
       {doc.correction_pending_resend&&<div className="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Corrected version not yet resent.</strong> Use Compose email to deliver the corrected PDF to the customer.</div>}
-      <div className="flex flex-col gap-4 sm:flex-row sm:justify-between"><div><p className="text-sm uppercase text-gray-500">{doc.document_type.replace('_',' ')}</p><h1 className="text-3xl font-bold">{doc.document_number||'Draft'}</h1>{workspace?.country==='AE'&&doc.document_type!=='quote'&&<a className="inline-block text-blue-700 underline py-2" href={`/e-invoicing?document=${doc.id}`}>Prepare electronic invoice / Docflow check · Powered by DocFlow</a>}<div className="mt-2 text-sm text-gray-600"><p className="font-medium text-gray-800">{customer.company_name||customer.alias}</p>{customer.street_address&&<p>{customer.street_address}</p>}{(customer.zip||customer.city)&&<p>{[customer.zip,customer.city].filter(Boolean).join(' ')}</p>}{customer.country&&<p>{customer.country}</p>}{customer.vat_trn&&<p>UID / VAT ID: {customer.vat_trn}</p>}</div></div><div className="sm:text-right"><span className="capitalize bg-gray-100 px-3 py-1 rounded">{settlement?.settlement_status || doc.status.replace('_',' ')}</span><p className="text-2xl font-bold mt-3">{doc.currency} {Number(doc.total).toFixed(2)}</p>{doc.document_type==='invoice'&&(Number(doc.amount_paid)>0||Number(settlement?.credited_amount)>0)&&<p className="text-sm text-gray-600">Paid {doc.currency} {Number(doc.amount_paid).toFixed(2)} · Open {doc.currency} {Number(settlement?.amount_due ?? Math.max(0,Number(doc.total)-Number(doc.amount_paid))).toFixed(2)}</p>}</div></div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:justify-between"><div><p className="text-sm uppercase text-gray-500">{doc.document_type.replace('_',' ')}</p><h1 className="text-3xl font-bold">{doc.document_number||'Draft'}</h1>{workspace?.country==='AE'&&doc.document_type!=='quote'&&<a className="inline-block text-blue-700 underline py-2" href={`/e-invoicing?document=${doc.id}`}>Prepare electronic invoice / Docflow check · Powered by DocFlow</a>}<div className="mt-2 text-sm text-gray-600"><p className="font-medium text-gray-800">{customer.company_name||customer.alias}</p>{customer.street_address&&<p>{customer.street_address}</p>}{(customer.zip||customer.city)&&<p>{[customer.zip,customer.city].filter(Boolean).join(' ')}</p>}{customer.country&&<p>{customer.country}</p>}{customer.vat_trn&&<p>UID / VAT ID: {customer.vat_trn}</p>}</div></div><div className="sm:text-right"><span className="capitalize bg-gray-100 px-3 py-1 rounded">{settlement?.settlement_status || (doc.document_type==='credit_note'&&doc.status==='sent'?'Issued':doc.status.replace('_',' '))}</span><p className="text-2xl font-bold mt-3">{doc.currency} {Number(doc.total).toFixed(2)}</p>{doc.document_type==='invoice'&&(Number(doc.amount_paid)>0||Number(settlement?.credited_amount)>0)&&<p className="text-sm text-gray-600">Paid {doc.currency} {Number(doc.amount_paid).toFixed(2)} · Open {doc.currency} {Number(settlement?.amount_due ?? Math.max(0,Number(doc.total)-Number(doc.amount_paid))).toFixed(2)}</p>}</div></div>
       {workspace?.country==='AE'&&doc.status==='draft'&&doc.document_type==='invoice'&&<InvoiceReadiness documentId={doc.id}/>}
       {doc.document_type==='credit_note'&&doc.status==='draft'&&doc.einvoice_data_required&&
         <div className="mt-5 space-y-3 rounded-lg border p-4">
@@ -159,16 +130,17 @@ export function SalesDocumentDetail({id}:{id:string}) {
       {doc.service_date&&<p className="mt-4 text-sm"><span className="font-semibold">Service date:</span> {doc.service_date}</p>}
       <div className="overflow-x-auto"><table className="w-full min-w-[620px] mt-8"><thead className="text-left text-xs uppercase text-gray-500"><tr><th className="py-3">Description</th><th>Qty</th><th>Unit price</th><th>Tax</th><th className="text-right">Total</th></tr></thead><tbody>{lines.map(line=><tr key={line.id} className="border-t"><td className="py-3">{line.description}</td><td>{line.quantity} {line.unit}</td><td>{Number(line.unit_price).toFixed(2)}</td><td>{Number(line.vat_amount).toFixed(2)}</td><td className="text-right">{Number(line.gross_amount).toFixed(2)}</td></tr>)}</tbody></table></div>
       {doc.terms_text&&<div className="mt-6 text-sm"><p className="font-semibold">Payment terms</p><p className="mt-1 whitespace-pre-line text-gray-600">{doc.terms_text}</p></div>}
-      <div className="flex flex-wrap justify-end gap-2 mt-7"><Button variant="secondary" onClick={download}>Download PDF</Button>{workspace?.country==='AE'&&['invoice','credit_note'].includes(doc.document_type)&&<Button variant="secondary" onClick={()=>{window.history.pushState({},'',`/e-invoicing?document=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Check e-invoicing readiness</Button>}{doc.document_type==='invoice'&&!doc.einvoice_data_snapshot&&!['draft','void'].includes(doc.status)&&<Button variant="secondary" onClick={()=>{window.history.pushState({},'',`/correct-invoice?id=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Correct invoice</Button>}{doc.status!=='draft'&&doc.status!=='void'&&<Button onClick={openComposer}>Compose email</Button>}{doc.document_type==='invoice'&&!['draft','void'].includes(doc.status)&&<><Button variant="secondary" disabled={creditBusy} onClick={()=>setFullCreditOpen(true)}>Credit in full &amp; send</Button><Button variant="secondary" onClick={createCredit}>Partial credit / draft</Button></>}{doc.document_type==='invoice'&&doc.status!=='void'&&doc.einvoice_data_snapshot&&<Button variant="secondary" onClick={replacementDraft}>Create replacement draft</Button>}{doc.status==='draft'&&<><Button variant="danger" onClick={remove}>Delete draft</Button>{doc.document_type==='credit_note'?<Button disabled={issuing||Boolean(doc.einvoice_data_required&&(!creditCode||!creditReason.trim()))} onClick={issueCredit}>Issue credit note</Button>:<Button onClick={()=>{window.history.pushState({},'',`/new-quote?type=${doc.document_type}&draft=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Review layout &amp; issue</Button>}</>}{doc.document_type==='quote'&&doc.status==='sent'&&<Button onClick={()=>rpc('accept_quote',{p_quote_id:id})}>Accept quote</Button>}{doc.document_type==='quote'&&['accepted','partially_invoiced'].includes(doc.status)&&<div className="flex gap-2"><Input className="w-24" type="number" min="1" max="100" value={fraction} onChange={event=>setFraction(event.target.value)}/><Button onClick={convert}>Invoice %</Button></div>}</div>
+      <div className="flex flex-wrap justify-end gap-2 mt-7"><Button variant="secondary" onClick={download}>Download PDF</Button>{workspace?.country==='AE'&&['invoice','credit_note'].includes(doc.document_type)&&<Button variant="secondary" onClick={()=>{window.history.pushState({},'',`/e-invoicing?document=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Check e-invoicing readiness</Button>}{doc.document_type==='invoice'&&!doc.einvoice_data_snapshot&&!['draft','void'].includes(doc.status)&&<Button variant="secondary" onClick={()=>{window.history.pushState({},'',`/correct-invoice?id=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Correct invoice</Button>}{doc.status!=='draft'&&doc.status!=='void'&&<Button onClick={openComposer}>Compose email</Button>}{doc.document_type==='invoice'&&!['draft','void'].includes(doc.status)&&<><Button variant="secondary" disabled={creditBusy} onClick={()=>setFullCreditOpen(true)}>Credit in full</Button><Button variant="secondary" onClick={createCredit}>Partial credit / draft</Button></>}{doc.document_type==='invoice'&&doc.status!=='void'&&doc.einvoice_data_snapshot&&<Button variant="secondary" onClick={replacementDraft}>Create replacement draft</Button>}{doc.status==='draft'&&<><Button variant="danger" onClick={remove}>Delete draft</Button>{doc.document_type==='credit_note'?<Button disabled={issuing||Boolean(doc.einvoice_data_required&&(!creditCode||!creditReason.trim()))} onClick={issueCredit}>Issue credit note</Button>:<Button onClick={()=>{window.history.pushState({},'',`/new-quote?type=${doc.document_type}&draft=${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}>Review layout &amp; issue</Button>}</>}{doc.document_type==='quote'&&doc.status==='sent'&&<Button onClick={()=>rpc('accept_quote',{p_quote_id:id})}>Accept quote</Button>}{doc.document_type==='quote'&&['accepted','partially_invoiced'].includes(doc.status)&&<div className="flex gap-2"><Input className="w-24" type="number" min="1" max="100" value={fraction} onChange={event=>setFraction(event.target.value)}/><Button onClick={convert}>Invoice %</Button></div>}</div>
       {msg&&<p className="text-sm text-amber-700 mt-4">{msg}</p>}
+      {createdCreditId&&<Button className="mt-3" variant="secondary" onClick={()=>{window.history.pushState({},'',`/sales-documents/${createdCreditId}`);window.dispatchEvent(new PopStateEvent('popstate'));}}>Open credit note</Button>}
     </div><Modal isOpen={fullCreditOpen} onClose={()=>!creditBusy&&setFullCreditOpen(false)} title="Credit invoice in full" size="lg"><div className="space-y-4">
-      <p>Issue a full credit note for {doc.currency} {Number(doc.total).toFixed(2)} and email it to {doc.customer?.email || doc.customer_snapshot?.email || 'the customer'}. The invoice will show as fully credited and leave unpaid invoices.</p>
-      <p className="text-sm text-gray-600">The invoice and credit note stay in the audit trail and offset in reporting. No payment is recorded.</p>
+      <p>Issue a full credit note for {doc.currency} {Number(doc.total).toFixed(2)}. The invoice will show as fully credited and leave unpaid invoices.</p>
+      <p className="text-sm text-gray-600">The invoice and credit note stay in the audit trail and offset in reporting. No payment is recorded. No email will be sent; you can send the credit note manually afterward.</p>
       {Number(doc.amount_paid)>0&&<p className="text-sm text-amber-700">This invoice has payments. Crediting it creates a customer credit; any refund must be recorded separately.</p>}
       <Select label="Credit reason" value={creditCode} onChange={e=>{setCreditCode(e.target.value);setCreditReason(creditReasons[e.target.value as keyof typeof creditReasons] || '');}}><option value="">Choose a reason</option>{Object.entries(creditReasons).map(([code,label])=><option key={code} value={code}>{label}</option>)}</Select>
       <Input label="Reason explanation" value={creditReason} onChange={e=>setCreditReason(e.target.value)}/>
       {msg&&<p className="text-sm text-amber-700">{msg}</p>}
-      <div className="flex justify-end gap-2"><Button variant="secondary" disabled={creditBusy} onClick={()=>setFullCreditOpen(false)}>Cancel</Button><Button disabled={creditBusy||!creditCode||!creditReason.trim()} onClick={creditInFull}>{creditBusy?'Crediting…':'Credit in full & send'}</Button></div>
+      <div className="flex justify-end gap-2"><Button variant="secondary" disabled={creditBusy} onClick={()=>setFullCreditOpen(false)}>Cancel</Button><Button disabled={creditBusy||!creditCode||!creditReason.trim()} onClick={creditInFull}>{creditBusy?'Crediting…':'Credit in full'}</Button></div>
     </div></Modal><Modal isOpen={composeOpen}onClose={()=>!sending&&setComposeOpen(false)}title={`Email ${doc.document_type.replace('_',' ')}`}size="lg"><div className="space-y-4"><Input type="email"required label="To"value={email.to}onChange={e=>setEmail({...email,to:e.target.value})}/><div className="grid gap-3 sm:grid-cols-2"><Input label="CC"placeholder="one@example.com, two@example.com"value={email.cc}onChange={e=>setEmail({...email,cc:e.target.value})}/><Input label="BCC"placeholder="one@example.com, two@example.com"value={email.bcc}onChange={e=>setEmail({...email,bcc:e.target.value})}/></div>{doc.document_type==='invoice'&&<p className="-mt-2 text-xs text-gray-500">Every invoice is automatically BCC’d to ns@iacy.com.</p>}<Input required label="Subject"value={email.subject}onChange={e=>setEmail({...email,subject:e.target.value})}/><div><label className="mb-1 block text-sm font-medium text-gray-700">Message</label><textarea required rows={10}value={email.body}onChange={e=>setEmail({...email,body:e.target.value})}className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/></div><p className="text-xs text-gray-500">Separate multiple recipients with commas. The PDF is attached automatically and the email is recorded in the audit trail.</p><div className="flex flex-wrap justify-end gap-2"><Button variant="secondary"onClick={()=>setComposeOpen(false)}disabled={sending}>Cancel</Button><Button onClick={send}disabled={sending}>{sending?'Sending…':'Send email with PDF'}</Button></div></div></Modal>
   </div>;
 }
