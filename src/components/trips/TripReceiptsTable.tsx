@@ -13,16 +13,18 @@ export function TripReceiptsTable(props: {
   totalAED: number;
 }) {
   const { loading, rows, totalNative, nativeCurrency, totalAED } = props;
+  const nativeTotals=Object.entries(rows.reduce((a,r)=>{a[r.currency]=(a[r.currency]||0)+Number(r.gross_amount||0);return a;},{} as Record<string,number>)).map(([currency,amount])=>`${currency} ${formatMoney(amount)}`).join(' · ');
+  const missingFx=rows.some(r=>r.amount_aed==null);
 
   return (
     <div className="border rounded-lg overflow-hidden">
       <div className="px-4 py-3 bg-white border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="text-sm font-semibold text-gray-900">Receipts</div>
+        <div className="text-sm font-semibold text-gray-900">Receipts &amp; allowances</div>
         <div className="text-sm font-semibold text-gray-900">
           Total {nativeCurrency && nativeCurrency !== 'MIXED' ? `(${nativeCurrency})` : ''}:{' '}
-          {formatMoney(totalNative)} {nativeCurrency && nativeCurrency !== 'MIXED' ? nativeCurrency : ''}
+          {nativeCurrency==='MIXED'?nativeTotals:formatMoney(totalNative)} {nativeCurrency && nativeCurrency !== 'MIXED' ? nativeCurrency : ''}
           {'  '}|{'  '}
-          Total (AED): {formatMoney(totalAED, 2)}
+          Total (AED): {missingFx?'Pending exchange rates':formatMoney(totalAED, 2)}
         </div>
       </div>
 

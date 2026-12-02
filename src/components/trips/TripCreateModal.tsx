@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Button } from '../Button';
 import { Input } from '../Input';
+import { Select } from '../Select';
+import { useApp } from '../../contexts/AppContext';
+import { AllowanceFields, type AllowanceInputs } from '../../features/travel/AllowanceFields';
 
-type TripStatus = 'draft' | 'locked' | 'filed';
+type TripStatus = 'draft' | 'submitted' | 'filed';
 
 type TripRow = {
   id: string;
@@ -33,6 +36,10 @@ export function TripCreateModal(props: {
 }) {
   const { open, workspaceId, onClose, onCreated } = props;
 
+  const {workspace,workspaceSettings,accounts,vatCodes}=useApp();
+  const [allowanceAccount,setAllowanceAccount]=useState('');
+  const [allowanceVat,setAllowanceVat]=useState('');
+  const [allowances,setAllowances]=useState<AllowanceInputs>({});
   const [name, setName] = useState('');
   const [purpose, setPurpose] = useState('');
   const [destination, setDestination] = useState('');
@@ -48,6 +55,7 @@ export function TripCreateModal(props: {
     setName('');
     setPurpose('');
     setDestination('');
+    setAllowances({lodging_mode:'actual_receipts'});
 
     const t = todayISO();
     setStartDate(t);
@@ -57,9 +65,18 @@ export function TripCreateModal(props: {
     setErrorMsg(null);
   }, [open]);
 
+  useEffect(()=>{
+    if(!open)return;
+    const code=workspace?.country==='AT'?(allowances.rate_key==='AT'?'7340':'7341'):'6430';
+    const candidate=accounts.find(a=>a.is_active&&a.type==='expense'&&a.code===code);
+    setAllowanceAccount(candidate?.id || workspaceSettings?.default_expense_account_id || '');
+    setAllowanceVat(vatCodes.find(v=>v.code==='OOS'&&Number(v.vat_rate)===0&&v.applies_to!=='sales')?.id || '');
+  },[open,workspace?.id,allowances.rate_key,accounts,vatCodes,workspaceSettings]);
+
   if (!open) return null;
 
   const validate = () => {
+    if (allowances.eligible_business_trip&&(!allowanceAccount||!allowanceVat)) return 'Choose an allowance account and VAT classification.';
     if (!name.trim()) return 'Name is required.';
     if (!startDate) return 'Start date is required.';
     if (!endDate) return 'End date is required.';
@@ -78,27 +95,11 @@ export function TripCreateModal(props: {
     setErrorMsg(null);
 
     try {
-      // IMPORTANT:
-      // Your DB currently has a check constraint:
-      //   status IN ('draft','reviewed','posted','locked')
-      //
-      // For "Step 1" (Draft + Submit->Locked + Filed later),
-      // we create trips as 'draft' only.
-      //
-      // Filed will be set by your existing file_trip() RPC later.
-      const { data, error } = await supabase
-        .from('trips')
-        .insert({
-          workspace_id: workspaceId,
-          name: name.trim(),
-          purpose: purpose.trim() ? purpose.trim() : null,
-          destination: destination.trim() ? destination.trim() : null,
-          start_date: startDate,
-          end_date: endDate,
-          status: 'draft',
-        })
-        .select('*')
-        .single();
+      const {data,error}=await supabase.rpc('create_trip_with_allowances',{
+        p_workspace_id:workspaceId,p_name:name.trim(),p_purpose:purpose.trim() || null,
+        p_destination:destination.trim() || null,p_start_date:startDate,p_end_date:endDate,
+        p_inputs:allowances,p_account_id:allowanceAccount || null,p_vat_code_id:allowanceVat || null,
+      });
 
       if (error) throw error;
 
@@ -120,10 +121,10 @@ export function TripCreateModal(props: {
         aria-label="Close"
       />
 
-      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-lg">
+      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <div className="p-5 sm:p-6 border-b">
           <div className="text-xl font-semibold text-gray-900">New Trip</div>
-          <div className="text-sm text-gray-600 mt-1">Create a trip container for receipts.</div>
+          <div className="text-sm text-gray-600 mt-1">Create a trip with receipts and travel allowances.</div>
         </div>
 
         <div className="p-5 sm:p-6 space-y-4">
@@ -152,6 +153,8 @@ export function TripCreateModal(props: {
             />
           </div>
 
+          <AllowanceFields country={workspace?.country || ''} value={allowances} onChange={setAllowances} disabled={saving}/>
+          {allowances.eligible_business_trip&&<div className="grid gap-3 sm:grid-cols-2"><Select label="Allowance expense account" value={allowanceAccount} onChange={e=>setAllowanceAccount(e.target.value)}><option value="">Choose account</option>{accounts.filter(a=>a.is_active&&a.type==='expense').map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select><Select label="VAT classification (no input VAT claim)" value={allowanceVat} onChange={e=>setAllowanceVat(e.target.value)}><option value="">Choose classification</option>{vatCodes.filter(v=>Number(v.vat_rate)===0&&v.applies_to!=='sales').map(v=><option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}</Select></div>}
           <div className="text-xs text-gray-500">
             Status is created as <span className="font-medium">DRAFT</span>. Use Submit in Trip
             Details to lock and file later.
