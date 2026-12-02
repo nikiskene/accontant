@@ -1,5 +1,12 @@
 # Manual SQL deployment — 2 December 2026
 
+## Release status
+
+Released 2 December 2026. The user ran both SQL files successfully and supplied the installed function signatures. PR #21 merged into main as `30515b5cf905a22a8a3eadf5eefc2c06e89f4509`; Netlify production deployment `6b102861ad3844ea65f51cfe` is ready. The live samly.cc bundle contains both `credit_invoice_in_full` and `create_trip_with_allowances`.
+
+The terminal deployment account still received Supabase 403 responses after GitHub was reconnected. Both `send-sales-document` and `send-payment-escalation` were instead deployed from the user's signed-in Supabase function editor, using the repository source. The function list visibly confirmed both were updated. No invoice, customer email, or trip expense was created to test production. Full authenticated end-to-end issuance and sending remain unexercised.
+
+
 In the existing Samly Supabase project (`ndktajhxihahgfdcsuij`), run these complete files in order:
 
 1. `supabase/manual/094_credit_invoice_in_full.sql`: full-credit action, credit-aware receivables and P/L, automatic-email delivery claim.
@@ -9,7 +16,7 @@ Each migration has its own transaction. Stop if SQL returns an error. Re-running
 
 Expected final results: the credit action and P/L helper function names; 174 verified Austrian rates; `IACy International FZCO` with AED 400 / AED 600 and effective/approval date 2026-12-02; the new trip-creation function name. If the FZCO policy result is empty, do not claim a per diem: its seed deliberately targets only the exact existing FZCO company ID and legal name.
 
-After SQL succeeds, deploy the `send-sales-document` and `send-payment-escalation` edge functions and release the frontend from this branch. SQL alone does not add the buttons or new trip form. Real email delivery and signed-in UI flows have not been verified. The CLI account did not expose Samly production, and no browser or database mutations were made during implementation.
+After SQL succeeds, deploy the `send-sales-document` and `send-payment-escalation` edge functions and release the frontend from this branch. SQL alone does not add the buttons or new trip form. Real email delivery and signed-in invoice/trip flows have not been exercised. Browser deployment changed only the two existing edge functions; the user performed the SQL installation.
 
 ## Trip behavior
 
