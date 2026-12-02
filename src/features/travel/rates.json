@@ -1,0 +1,1220 @@
+[
+  {
+    "key": "AT",
+    "label": "Austria / Österreich",
+    "daily": 30,
+    "nightly": 17,
+    "source": "https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/reisekosten.html"
+  },
+  {
+    "key": "albanien",
+    "label": "Albanien",
+    "daily": 27.9,
+    "nightly": 20.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "belarus",
+    "label": "Belarus",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "belgien",
+    "label": "Belgien",
+    "daily": 35.3,
+    "nightly": 22.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "belgien-brussel",
+    "label": "Belgien / Brüssel",
+    "daily": 41.4,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bosnien-und-herzegowina",
+    "label": "Bosnien und Herzegowina",
+    "daily": 31.0,
+    "nightly": 23.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bulgarien",
+    "label": "Bulgarien",
+    "daily": 31.0,
+    "nightly": 22.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "danemark",
+    "label": "Dänemark",
+    "daily": 41.4,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "deutschland",
+    "label": "Deutschland",
+    "daily": 35.3,
+    "nightly": 27.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "deutschland-grenzorte",
+    "label": "Deutschland / Grenzorte",
+    "daily": 30.7,
+    "nightly": 18.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "estland",
+    "label": "Estland",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "finnland",
+    "label": "Finnland",
+    "daily": 41.4,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "frankreich",
+    "label": "Frankreich",
+    "daily": 32.7,
+    "nightly": 24.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "frankreich-paris-und-straburg",
+    "label": "Frankreich / Paris und Straßburg",
+    "daily": 35.8,
+    "nightly": 32.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "griechenland",
+    "label": "Griechenland",
+    "daily": 28.6,
+    "nightly": 23.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "grobritannien-und-nordirland",
+    "label": "Großbritannien und Nordirland",
+    "daily": 36.8,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "grobritannien-und-nordirland-london",
+    "label": "Großbritannien und Nordirland / London",
+    "daily": 41.4,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "irland",
+    "label": "Irland",
+    "daily": 36.8,
+    "nightly": 33.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "island",
+    "label": "Island",
+    "daily": 37.9,
+    "nightly": 31.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "italien",
+    "label": "Italien",
+    "daily": 35.8,
+    "nightly": 27.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "italien-rom-und-mailand",
+    "label": "Italien / Rom und Mailand",
+    "daily": 40.6,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "italien-grenzorte",
+    "label": "Italien / Grenzorte",
+    "daily": 30.7,
+    "nightly": 18.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "jugoslawien",
+    "label": "Jugoslawien",
+    "daily": 31.0,
+    "nightly": 23.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kroatien",
+    "label": "Kroatien",
+    "daily": 31.0,
+    "nightly": 23.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "lettland",
+    "label": "Lettland",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "liechtenstein",
+    "label": "Liechtenstein",
+    "daily": 30.7,
+    "nightly": 18.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "litauen",
+    "label": "Litauen",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "luxemburg",
+    "label": "Luxemburg",
+    "daily": 35.3,
+    "nightly": 22.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "malta",
+    "label": "Malta",
+    "daily": 30.1,
+    "nightly": 30.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "moldau",
+    "label": "Moldau",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "niederlande",
+    "label": "Niederlande",
+    "daily": 35.3,
+    "nightly": 27.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "norwegen",
+    "label": "Norwegen",
+    "daily": 42.9,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "polen",
+    "label": "Polen",
+    "daily": 32.7,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "portugal",
+    "label": "Portugal",
+    "daily": 27.9,
+    "nightly": 22.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "rumanien",
+    "label": "Rumänien",
+    "daily": 36.8,
+    "nightly": 27.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "russische-foderation",
+    "label": "Russische Föderation",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "russische-foderation-moskau",
+    "label": "Russische Föderation / Moskau",
+    "daily": 40.6,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "schweden",
+    "label": "Schweden",
+    "daily": 42.9,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "schweiz",
+    "label": "Schweiz",
+    "daily": 36.8,
+    "nightly": 32.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "schweiz-grenzorte",
+    "label": "Schweiz / Grenzorte",
+    "daily": 30.7,
+    "nightly": 18.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "slowakei",
+    "label": "Slowakei",
+    "daily": 27.9,
+    "nightly": 15.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "slowakei-preburg",
+    "label": "Slowakei / Preßburg",
+    "daily": 31.0,
+    "nightly": 24.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "slowenien",
+    "label": "Slowenien",
+    "daily": 31.0,
+    "nightly": 23.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "slowenien-grenzorte",
+    "label": "Slowenien / Grenzorte",
+    "daily": 27.9,
+    "nightly": 15.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "spanien",
+    "label": "Spanien",
+    "daily": 34.2,
+    "nightly": 30.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tschechien",
+    "label": "Tschechien",
+    "daily": 31.0,
+    "nightly": 24.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tschechien-grenzorte",
+    "label": "Tschechien / Grenzorte",
+    "daily": 27.9,
+    "nightly": 15.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "turkei",
+    "label": "Türkei",
+    "daily": 31.0,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ukraine",
+    "label": "Ukraine",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ungarn",
+    "label": "Ungarn",
+    "daily": 26.6,
+    "nightly": 26.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ungarn-budapest",
+    "label": "Ungarn / Budapest",
+    "daily": 31.0,
+    "nightly": 26.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ungarn-grenzorte",
+    "label": "Ungarn / Grenzorte",
+    "daily": 26.6,
+    "nightly": 18.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "zypern",
+    "label": "Zypern",
+    "daily": 28.6,
+    "nightly": 30.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "agypten",
+    "label": "Ägypten",
+    "daily": 37.9,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "algerien",
+    "label": "Algerien",
+    "daily": 41.4,
+    "nightly": 27.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "angola",
+    "label": "Angola",
+    "daily": 43.6,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "athiopien",
+    "label": "Äthiopien",
+    "daily": 37.9,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "benin",
+    "label": "Benin",
+    "daily": 36.2,
+    "nightly": 26.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "burkina-faso",
+    "label": "Burkina Faso",
+    "daily": 39.2,
+    "nightly": 21.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "burundi",
+    "label": "Burundi",
+    "daily": 37.9,
+    "nightly": 37.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "cote-divoire",
+    "label": "Côte d’Ivoire",
+    "daily": 39.2,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "demokratische-republik-kongo",
+    "label": "Demokratische Republik Kongo",
+    "daily": 47.3,
+    "nightly": 33.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "dschibuti",
+    "label": "Dschibuti",
+    "daily": 45.8,
+    "nightly": 47.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "gabun",
+    "label": "Gabun",
+    "daily": 45.8,
+    "nightly": 39.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "gambia",
+    "label": "Gambia",
+    "daily": 43.6,
+    "nightly": 30.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ghana",
+    "label": "Ghana",
+    "daily": 43.6,
+    "nightly": 30.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "guinea",
+    "label": "Guinea",
+    "daily": 43.6,
+    "nightly": 30.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kamerun",
+    "label": "Kamerun",
+    "daily": 45.8,
+    "nightly": 25.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kap-verde",
+    "label": "Kap Verde",
+    "daily": 27.9,
+    "nightly": 19.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kenia",
+    "label": "Kenia",
+    "daily": 34.9,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "liberia",
+    "label": "Liberia",
+    "daily": 39.2,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "libyen",
+    "label": "Libyen",
+    "daily": 43.6,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "madagaskar",
+    "label": "Madagaskar",
+    "daily": 36.4,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "malawi",
+    "label": "Malawi",
+    "daily": 32.7,
+    "nightly": 32.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mali",
+    "label": "Mali",
+    "daily": 39.2,
+    "nightly": 31.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "marokko",
+    "label": "Marokko",
+    "daily": 32.7,
+    "nightly": 21.8,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mauretanien",
+    "label": "Mauretanien",
+    "daily": 33.8,
+    "nightly": 31.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mauritius",
+    "label": "Mauritius",
+    "daily": 36.4,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mosambik",
+    "label": "Mosambik",
+    "daily": 43.6,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "namibia",
+    "label": "Namibia",
+    "daily": 34.9,
+    "nightly": 34.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "niger",
+    "label": "Niger",
+    "daily": 39.2,
+    "nightly": 21.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "nigeria",
+    "label": "Nigeria",
+    "daily": 39.2,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "republik-kongo",
+    "label": "Republik Kongo",
+    "daily": 39.2,
+    "nightly": 26.8,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ruanda",
+    "label": "Ruanda",
+    "daily": 37.9,
+    "nightly": 37.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "sambia",
+    "label": "Sambia",
+    "daily": 37.1,
+    "nightly": 34.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "senegal",
+    "label": "Senegal",
+    "daily": 49.3,
+    "nightly": 31.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "seychellen",
+    "label": "Seychellen",
+    "daily": 36.4,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "sierra-leone",
+    "label": "Sierra Leone",
+    "daily": 43.6,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "simbabwe",
+    "label": "Simbabwe",
+    "daily": 37.1,
+    "nightly": 34.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "somalia",
+    "label": "Somalia",
+    "daily": 32.7,
+    "nightly": 29.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "sudafrika",
+    "label": "Südafrika",
+    "daily": 34.9,
+    "nightly": 34.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "sudan",
+    "label": "Sudan",
+    "daily": 43.6,
+    "nightly": 41.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tansania",
+    "label": "Tansania",
+    "daily": 43.6,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "togo",
+    "label": "Togo",
+    "daily": 36.2,
+    "nightly": 26.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tschad",
+    "label": "Tschad",
+    "daily": 36.2,
+    "nightly": 26.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tunesien",
+    "label": "Tunesien",
+    "daily": 36.2,
+    "nightly": 29.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "uganda",
+    "label": "Uganda",
+    "daily": 41.4,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "zentralafrikanische-republik",
+    "label": "Zentralafrikanische Republik",
+    "daily": 39.2,
+    "nightly": 29.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "argentinien",
+    "label": "Argentinien",
+    "daily": 33.1,
+    "nightly": 47.3,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bahamas",
+    "label": "Bahamas",
+    "daily": 48.0,
+    "nightly": 30.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "barbados",
+    "label": "Barbados",
+    "daily": 51.0,
+    "nightly": 43.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bolivien",
+    "label": "Bolivien",
+    "daily": 26.6,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "brasilien",
+    "label": "Brasilien",
+    "daily": 33.1,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "chile",
+    "label": "Chile",
+    "daily": 37.5,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "costa-rica",
+    "label": "Costa Rica",
+    "daily": 31.8,
+    "nightly": 31.8,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "dominikanische-republik",
+    "label": "Dominikanische Republik",
+    "daily": 39.2,
+    "nightly": 43.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "ecuador",
+    "label": "Ecuador",
+    "daily": 26.6,
+    "nightly": 21.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "el-salvador",
+    "label": "El Salvador",
+    "daily": 31.8,
+    "nightly": 26.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "guatemala",
+    "label": "Guatemala",
+    "daily": 31.8,
+    "nightly": 31.8,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "guyana",
+    "label": "Guyana",
+    "daily": 39.2,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "haiti",
+    "label": "Haiti",
+    "daily": 39.2,
+    "nightly": 27.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "honduras",
+    "label": "Honduras",
+    "daily": 31.8,
+    "nightly": 27.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "jamaika",
+    "label": "Jamaika",
+    "daily": 47.1,
+    "nightly": 47.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kanada",
+    "label": "Kanada",
+    "daily": 41.0,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kolumbien",
+    "label": "Kolumbien",
+    "daily": 33.1,
+    "nightly": 35.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kuba",
+    "label": "Kuba",
+    "daily": 54.1,
+    "nightly": 27.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mexiko",
+    "label": "Mexiko",
+    "daily": 41.0,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "nicaragua",
+    "label": "Nicaragua",
+    "daily": 31.8,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "niederlandische-antillen",
+    "label": "Niederländische Antillen",
+    "daily": 43.6,
+    "nightly": 27.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "panama",
+    "label": "Panama",
+    "daily": 43.6,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "paraguay",
+    "label": "Paraguay",
+    "daily": 33.1,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "peru",
+    "label": "Peru",
+    "daily": 33.1,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "suriname",
+    "label": "Suriname",
+    "daily": 39.2,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "trinidad-und-tobago",
+    "label": "Trinidad und Tobago",
+    "daily": 51.0,
+    "nightly": 43.6,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "uruguay",
+    "label": "Uruguay",
+    "daily": 33.1,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "usa",
+    "label": "USA",
+    "daily": 52.3,
+    "nightly": 42.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "usa-new-york-und-washington",
+    "label": "USA / New York und Washington",
+    "daily": 65.4,
+    "nightly": 51.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "venezuela",
+    "label": "Venezuela",
+    "daily": 39.2,
+    "nightly": 35.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "afghanistan",
+    "label": "Afghanistan",
+    "daily": 31.8,
+    "nightly": 27.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "armenien",
+    "label": "Armenien",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "aserbaidschan",
+    "label": "Aserbaidschan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bahrain",
+    "label": "Bahrain",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "bangladesch",
+    "label": "Bangladesch",
+    "daily": 31.8,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "brunei",
+    "label": "Brunei",
+    "daily": 33.1,
+    "nightly": 42.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "china",
+    "label": "China",
+    "daily": 35.1,
+    "nightly": 30.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "georgien",
+    "label": "Georgien",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "hongkong",
+    "label": "Hongkong",
+    "daily": 46.4,
+    "nightly": 37.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "indien",
+    "label": "Indien",
+    "daily": 31.8,
+    "nightly": 39.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "indonesien",
+    "label": "Indonesien",
+    "daily": 39.2,
+    "nightly": 32.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "irak",
+    "label": "Irak",
+    "daily": 54.1,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "iran",
+    "label": "Iran",
+    "daily": 37.1,
+    "nightly": 29.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "israel",
+    "label": "Israel",
+    "daily": 37.1,
+    "nightly": 32.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "japan",
+    "label": "Japan",
+    "daily": 65.6,
+    "nightly": 42.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "jemen",
+    "label": "Jemen",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "jordanien",
+    "label": "Jordanien",
+    "daily": 37.1,
+    "nightly": 32.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kambodscha",
+    "label": "Kambodscha",
+    "daily": 31.4,
+    "nightly": 31.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kasachstan",
+    "label": "Kasachstan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "katar",
+    "label": "Katar",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kirgisistan",
+    "label": "Kirgisistan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "korea-demokratische-volksrepublik",
+    "label": "Korea, Demokratische Volksrepublik",
+    "daily": 32.5,
+    "nightly": 32.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "korea-republik",
+    "label": "Korea, Republik",
+    "daily": 45.3,
+    "nightly": 32.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "kuwait",
+    "label": "Kuwait",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "laos",
+    "label": "Laos",
+    "daily": 31.4,
+    "nightly": 31.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "libanon",
+    "label": "Libanon",
+    "daily": 31.8,
+    "nightly": 35.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "malaysia",
+    "label": "Malaysia",
+    "daily": 43.6,
+    "nightly": 45.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "mongolei",
+    "label": "Mongolei",
+    "daily": 29.4,
+    "nightly": 29.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "myanmar",
+    "label": "Myanmar",
+    "daily": 29.4,
+    "nightly": 29.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "nepal",
+    "label": "Nepal",
+    "daily": 31.8,
+    "nightly": 34.2,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "oman",
+    "label": "Oman",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "pakistan",
+    "label": "Pakistan",
+    "daily": 27.7,
+    "nightly": 25.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "philippinen",
+    "label": "Philippinen",
+    "daily": 32.5,
+    "nightly": 32.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "saudi-arabien",
+    "label": "Saudi-Arabien",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "singapur",
+    "label": "Singapur",
+    "daily": 43.6,
+    "nightly": 44.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "sri-lanka",
+    "label": "Sri Lanka",
+    "daily": 31.8,
+    "nightly": 32.7,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "syrien",
+    "label": "Syrien",
+    "daily": 32.7,
+    "nightly": 29.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "tadschikistan",
+    "label": "Tadschikistan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "taiwan",
+    "label": "Taiwan",
+    "daily": 39.2,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "thailand",
+    "label": "Thailand",
+    "daily": 39.2,
+    "nightly": 42.1,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "turkmenistan",
+    "label": "Turkmenistan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "usbekistan",
+    "label": "Usbekistan",
+    "daily": 36.8,
+    "nightly": 31.0,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "vereinigte-arabische-emirate",
+    "label": "Vereinigte Arabische Emirate",
+    "daily": 54.1,
+    "nightly": 37.5,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "vietnam",
+    "label": "Vietnam",
+    "daily": 31.4,
+    "nightly": 31.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "australien",
+    "label": "Australien",
+    "daily": 47.3,
+    "nightly": 39.9,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  },
+  {
+    "key": "neuseeland",
+    "label": "Neuseeland",
+    "daily": 32.5,
+    "nightly": 36.4,
+    "source": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001671&Paragraf=1&FassungVom=2026-12-02"
+  }
+]

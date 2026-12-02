@@ -19,6 +19,8 @@ const validEmail=(value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
   let outboxId: string | null = null;
+  let automaticCredit = false;
+  let deliveryUncertain = false;
 
   try {
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -36,7 +38,8 @@ Deno.serve(async (request) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) return json({ error: 'Unauthorized' }, 401);
 
-    const { document_id, pdf_base64, file_name, to_address, cc_addresses, bcc_addresses, custom_subject, body_text } = await request.json();
+    const { document_id, pdf_base64, file_name, to_address, cc_addresses, bcc_addresses, custom_subject, body_text, full_credit_delivery } = await request.json();
+    automaticCredit = full_credit_delivery === true;
     if (!document_id || typeof pdf_base64 !== 'string' || !pdf_base64) throw new Error('Document and PDF are required');
     if (pdf_base64.length > 13_500_000) throw new Error('PDF attachment exceeds the 10 MB limit');
 
@@ -50,6 +53,8 @@ Deno.serve(async (request) => {
     const { data: member } = await admin.from('workspace_members').select('role')
       .eq('workspace_id', document.workspace_id).eq('user_id', user.id).maybeSingle();
     if (!member || !['owner', 'admin', 'writer', 'accountant'].includes(member.role)) return json({ error: 'Not authorized' }, 403);
+
+    if (full_credit_delivery && document.document_type !== 'credit_note') throw new Error('Automatic credit delivery requires a credit note');
 
     const customer = Array.isArray(document.customer) ? document.customer[0] : document.customer;
     const recipient = String(to_address || customer?.email || '').trim().toLowerCase();
@@ -80,8 +85,14 @@ Deno.serve(async (request) => {
       subject,
       body_html: bodyHtml,
       status: 'sending',
+      full_credit_delivery: full_credit_delivery === true,
       created_by: user.id,
     }).select('id').single();
+    if (outboxError?.code === '23505' && full_credit_delivery === true) {
+      const existing = await admin.from('email_outbox').select('status,to_address').eq('document_id',document.id).eq('full_credit_delivery',true).in('status',['sending','sent']).maybeSingle();
+      if (existing.data?.status === 'sent') return json({sent:true,recipient:existing.data.to_address,already_sent:true});
+      return json({error:'Credit-note delivery is already in progress. Check email history before resending.'},409);
+    }
     if (outboxError) throw outboxError;
     outboxId = outbox.id;
 
@@ -92,6 +103,7 @@ Deno.serve(async (request) => {
     });
     if (!tokenResponse.ok) throw new Error(`Microsoft authentication failed (${tokenResponse.status})`);
     const token = await tokenResponse.json();
+    deliveryUncertain = automaticCredit;
     const sendResponse = await fetch(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sender)}/sendMail`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.access_token}`, 'Content-Type': 'application/json' },
@@ -104,7 +116,7 @@ Deno.serve(async (request) => {
         attachments: [{ '@odata.type': '#microsoft.graph.fileAttachment', name: String(file_name || `${number}.pdf`).replace(/[^a-zA-Z0-9._ -]/g, '_'), contentType: 'application/pdf', contentBytes: pdf_base64 }],
       }, saveToSentItems: true }),
     });
-    if (!sendResponse.ok) throw new Error(`Microsoft Graph rejected the email (${sendResponse.status})`);
+    if (!sendResponse.ok) { deliveryUncertain = false; throw new Error(`Microsoft Graph rejected the email (${sendResponse.status})`); }
 
     await admin.from('email_outbox').update({ status: 'sent', sent_at: new Date().toISOString(), last_error: null }).eq('id', outboxId);
     await admin.from('sales_documents').update({ sent_at: new Date().toISOString(), correction_pending_resend: false }).eq('id', document.id);
@@ -115,7 +127,7 @@ Deno.serve(async (request) => {
     if (outboxId) {
       const url = Deno.env.get('SUPABASE_URL')!;
       const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-      await createClient(url, serviceKey).from('email_outbox').update({ status: 'failed', last_error: message }).eq('id', outboxId);
+      await createClient(url, serviceKey).from('email_outbox').update({ status: deliveryUncertain ? 'sending' : 'failed', last_error: message }).eq('id', outboxId);
     }
     return json({ error: message }, 400);
   }

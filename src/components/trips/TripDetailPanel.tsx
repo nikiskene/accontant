@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Button } from '../Button';
+import { useApp } from '../../contexts/AppContext';
+import { TripAllowances } from '../../features/travel/TripAllowances';
 
 import { downloadTripPdf, TripExpenseRow, TripRowLike } from '../../utils/tripPdf';
 import { TripReceiptForm, type Currency } from './TripReceiptForm';
@@ -24,6 +26,7 @@ export function TripDetailPanel(props: {
   onClose: () => void;
   onTripUpdated?: (patch: Partial<TripRowLike> & { id: string }) => void;
 }) {
+  const {workspace}=useApp();
   const { open, workspaceId, tripId, trip, onClose, onTripUpdated } = props;
 
   const [rows, setRows] = useState<TripExpenseRow[]>([]);
@@ -34,6 +37,7 @@ export function TripDetailPanel(props: {
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<Currency>('AED');
   const [desc, setDesc] = useState('');
+  const [category,setCategory]=useState('other');
 
   const [saving, setSaving] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -59,7 +63,8 @@ export function TripDetailPanel(props: {
     setDate(todayISO());
     setMerchant('');
     setAmount('');
-    setCurrency('AED');
+    setCurrency(workspace?.country==='AT'?'EUR':'AED');
+    setCategory('other');
     setDesc('');
   }, [open, tripId]);
 
@@ -110,6 +115,7 @@ export function TripDetailPanel(props: {
       merchant: merchant || null,
       description: desc || null,
       gross_amount: amt,
+      expense_category:category,
       currency,
       status: 'draft',
     });
@@ -229,6 +235,7 @@ export function TripDetailPanel(props: {
         </div>
 
         <div className="p-4 sm:p-6 overflow-auto space-y-6">
+          <TripAllowances tripId={tripId} readOnly={readOnly} onUpdated={load}/>
           <TripReceiptForm
             locked={readOnly}
             date={date}
@@ -237,6 +244,8 @@ export function TripDetailPanel(props: {
             currency={currency}
             desc={desc}
             saving={saving}
+            category={category}
+            onCategoryChange={setCategory}
             onChange={(patch) => {
               if (patch.date !== undefined) setDate(patch.date);
               if (patch.merchant !== undefined) setMerchant(patch.merchant);

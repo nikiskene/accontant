@@ -222,7 +222,7 @@ test('linked UAE credit drafts reuse original metadata and issue with their sign
   try {
     await db.exec(await readinessSql());
     await db.exec(await readFile(new URL('../supabase/manual/029_move_terms_and_header_to_documents.sql',import.meta.url),'utf8'));
-    for (const name of ['20261116120000_allow_invoice_deduction_lines.sql','20261118120000_reuse_original_invoice_credit_details.sql']) {
+    for (const name of ['20261116120000_allow_invoice_deduction_lines.sql','20261118120000_reuse_original_invoice_credit_details.sql','20261202120000_credit_invoice_in_full.sql']) {
       await db.exec(await readFile(new URL(`../supabase/migrations/${name}`,import.meta.url),'utf8'));
     }
     await db.exec(`alter table counterparties add column company_name text,add column street_address text,add column city text,add column country text;
@@ -243,13 +243,42 @@ test('linked UAE credit drafts reuse original metadata and issue with their sign
     const credit=(await db.query("select create_credit_note($1,1,'2027-01-02') as id",[original])).rows[0].id;
     await db.query('select save_einvoice_metadata($1,$2::jsonb)',[credit,
       JSON.stringify({buyer:{country:' AT '},details:{delivery:{countryCode:'AT'}}})]);
-    await db.query('select prepare_linked_credit_note($1,$2,$3)',[credit,'DL8.61.1.A','Supply cancelled']);
+    await assert.rejects(db.query('select credit_invoice_in_full($1,$2,$3,$4)',[original,'invalid','Supply cancelled','2027-01-02']),/Choose a credit reason/);
+    const full=(await db.query('select credit_invoice_in_full($1,$2,$3,$4) as id',[original,'DL8.61.1.A','Supply cancelled','2027-01-02'])).rows[0].id;
+    assert.equal(full,credit,'reuse the existing full-credit draft');
+    const retry=(await db.query('select credit_invoice_in_full($1,$2,$3,$4) as id',[original,'DL8.61.1.A','Supply cancelled','2027-01-02'])).rows[0].id;
+    assert.equal(retry,credit,'retry must not create another credit');
+    const balance=(await db.query('select amount_due,credited_amount,settlement_status from v_invoice_balances where invoice_id=$1',[original])).rows[0];
+    assert.equal(Number(balance.amount_due),0);
+    assert.equal(Number(balance.credited_amount),100);
+    assert.equal(balance.settlement_status,'Fully credited');
+    await db.exec(`alter table workspaces add column base_currency text default 'AED';
+      alter table transactions add column workspace_id uuid,add column status text,add column currency text,add column txn_date date,add column invoice_number text,add column counterparty_id uuid;
+      create table transaction_lines(transaction_id uuid,workspace_id uuid,account_id uuid,amount numeric);
+      create table workspace_settings(workspace_id uuid,default_revenue_account_id uuid);
+      create table fx_rates(base_currency text,quote_currency text,rate_date date,rate numeric);
+      insert into accounts values('00000000-0000-0000-0000-000000000099','${w1}',true,'income','4000','Revenue');`);
+    await db.exec(await readFile(new URL('../supabase/migrations/20261202121000_include_credits_in_profit_and_loss.sql',import.meta.url),'utf8'));
+    const income=async(from,to)=>Number((await db.query("select coalesce(sum(amount),0) as n from profit_and_loss($1,$2,$3) where type='income'",[w1,from,to])).rows[0].n);
+    assert.equal(await income('2027-01-01','2027-01-02'),0,'full credit offsets revenue');
+    assert.equal(Number((await db.query("select amount from profit_and_loss_layout($1,'2027-01-01','2027-01-02') where label='Total for Income'",[w1])).rows[0].amount),0,'layout P/L also offsets the full credit');
+    assert.equal(await income('2027-01-01','2027-01-01'),-100,'original period retains the invoice');
+    assert.equal(await income('2027-01-02','2027-01-02'),100,'credit appears on its issue date');
+    await db.query(`insert into email_outbox(workspace_id,document_id,from_address,to_address,subject,body_html,status,full_credit_delivery) values($1,$2,'sender@example.com','buyer@example.com','Credit','Credit','sending',true)`,[w1,credit]);
+    await assert.rejects(db.query(`insert into email_outbox(workspace_id,document_id,from_address,to_address,subject,body_html,status,full_credit_delivery) values($1,$2,'sender@example.com','buyer@example.com','Credit','Credit','sending',true)`,[w1,credit]),/unique/);
+    const originalState=(await db.query('select status,amount_paid from sales_documents where id=$1',[original])).rows[0];
+    assert.equal(originalState.status,'sent');
+    assert.equal(Number(originalState.amount_paid),0);
+    assert.equal(Number((await db.query('select invoiced_revenue from v_sales_analysis_monthly')).rows[0].invoiced_revenue),0);
+    await db.exec("select set_config('test.user','',false)");
+    await assert.rejects(db.query('select credit_invoice_in_full($1,$2,$3,$4)',[original,'DL8.61.1.A','Supply cancelled','2027-01-02']),/Not authorized/);
+    await db.exec(`select set_config('test.user','${user}',false)`);
     const copied=(await db.query("select m.buyer_reference,m.details->'delivery' as delivery,m.lines->l.id::text as item from einvoice_document_metadata m join sales_document_lines l on l.document_id=m.document_id where m.document_id=$1",[credit])).rows[0];
     assert.equal(copied.buyer_reference,'FINANCE');
     assert.equal(copied.item.unit_code,'HUR');
     assert.equal(copied.delivery.line1,'Two Street');
     assert.equal(copied.delivery.countryCode,'AT');
-    await db.query('select issue_sales_document($1)',[credit]);
+
     const issued=(await db.query('select status,total from sales_documents where id=$1',[credit])).rows[0];
     assert.equal(issued.status,'sent');
     assert.equal(Number(issued.total),-100);

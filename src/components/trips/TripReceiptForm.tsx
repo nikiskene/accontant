@@ -16,8 +16,10 @@ export function TripReceiptForm(props: {
   onChange: (patch: Partial<{ date: string; merchant: string; amount: string; currency: Currency; desc: string }>) => void;
   onAdd: () => void;
   saving: boolean;
+  category?:string;
+  onCategoryChange?:(value:string)=>void;
 }) {
-  const { locked, date, merchant, amount, currency, desc, onChange, onAdd, saving } = props;
+  const { locked, date, merchant, amount, currency, desc, onChange, onAdd, saving, category, onCategoryChange } = props;
 
   return (
     <div className="bg-gray-50 rounded-lg p-4">
@@ -77,6 +79,7 @@ export function TripReceiptForm(props: {
         </div>
       </div>
 
+      {onCategoryChange&&<Select label="Expense category" value={category || 'other'} disabled={locked} onChange={e=>onCategoryChange(e.target.value)}><option value="other">Other / transport</option><option value="accommodation">Hotel / accommodation</option><option value="meals">Meals</option><option value="incidentals">Incidentals</option></Select>}
       <div className="mt-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
         <div className="text-xs text-gray-600">
           Amount will be converted to AED automatically (based on expense date FX).

@@ -26,7 +26,7 @@ Deno.serve(async request=>{
     const{data:invoice,error:invoiceError}=await admin.from('sales_documents').select('*,customer:counterparties(email,company_name,alias,street_address,zip,city,country,vat_trn)').eq('id',invoice_id).eq('document_type','invoice').single();
     if(invoiceError||!invoice)throw new Error('Invoice not found');
     const{data:member}=await admin.from('workspace_members').select('role').eq('workspace_id',invoice.workspace_id).eq('user_id',user.id).maybeSingle();if(!member||!['owner','admin','writer','accountant'].includes(member.role))return reply({error:'Not authorized'},403);
-    const customer=Array.isArray(invoice.customer)?invoice.customer[0]:invoice.customer;const balance=Number(invoice.total)-Number(invoice.amount_paid);if(balance<=0)throw new Error('Invoice is already paid');
+    const customer=Array.isArray(invoice.customer)?invoice.customer[0]:invoice.customer;const balanceResult=await admin.from('v_invoice_balances').select('amount_due').eq('invoice_id',invoice_id).single();if(balanceResult.error)throw new Error('Could not verify the outstanding invoice balance');const balance=Number(balanceResult.data.amount_due);if(balance<=0)throw new Error('Invoice is already settled or fully credited');
     const{data:reminders}=await admin.from('payment_reminders').select('*').eq('invoice_id',invoice_id).order('reminder_level');
 
     if(action==='collection'){
