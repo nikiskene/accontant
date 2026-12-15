@@ -17,6 +17,7 @@ export function SalesDocumentDetail({id}:{id:string}) {
   const {workspace}=useApp();
   const [doc,setDoc]=useState<Doc|null>(null);
   const [lines,setLines]=useState<Line[]>([]);
+  const [addressBusy,setAddressBusy]=useState(false);
   const [msg,setMsg]=useState('');
   const [fraction,setFraction]=useState('50');
   const [sending,setSending]=useState(false);
@@ -33,6 +34,17 @@ export function SalesDocumentDetail({id}:{id:string}) {
   const load=async()=>{const{data,error}=await supabase.from('sales_documents').select('*,customer:counterparties(*)').eq('id',id).single();if(error)return setMsg(error.message);if(workspace?.country==='AE' && data.status==='draft' && data.document_type!=='quote'){const preview=await supabase.rpc('einvoice_preparation_context',{p_document_id:id});if(!preview.error&&preview.data){data.einvoice_metadata=preview.data.metadata;data.issuer_snapshot={legal_name:workspace.legal_name,profile:preview.data.profile,einvoice_settings:preview.data.settings};data.customer_snapshot=preview.data.customer;const bank=await supabase.from('company_bank_accounts').select('*').eq('workspace_id',data.workspace_id).eq('is_active',true).order('is_default',{ascending:false}).order('created_at').limit(1).maybeSingle();data.bank_snapshot=bank.data;}}setDoc(data as Doc);if(data.document_type==='invoice'){const balance=await supabase.from('v_invoice_balances').select('credited_amount,amount_due,settlement_status').eq('invoice_id',id).maybeSingle();setSettlement(balance.data);}else setSettlement(null);const templateQuery=data.template_id?supabase.from('document_templates').select('*').eq('id',data.template_id).maybeSingle():supabase.from('document_templates').select('*').eq('workspace_id',data.workspace_id).eq('document_type',data.document_type).eq('is_default',true).limit(1).maybeSingle();const [lineResult,templateResult]=await Promise.all([supabase.from('sales_document_lines').select('*').eq('document_id',id).order('line_no'),templateQuery]);if(lineResult.error)setMsg(lineResult.error.message);else setLines((lineResult.data||[])as Line[]);if(templateResult.data)setTemplate(templateResult.data as SalesPdfTemplate&{logo_path?:string|null})};
   useEffect(()=>{setCreatedCreditId(null);void load()},[id]);
   const rpc=async(name:string,args:any)=>{const{error}=await supabase.rpc(name,args);if(error)setMsg(error.message);else{setMsg('Saved.');void load()}};
+  const refreshAddress=async()=>{
+    if(!doc||addressBusy)return;
+    setAddressBusy(true);setMsg('');
+    try {
+      const refreshed=await supabase.rpc('refresh_invoice_customer_address',{p_document_id:id});
+      if(refreshed.error)throw refreshed.error;
+      await load();
+      setMsg(refreshed.data?.changed?'Customer address updated from the customer record. No email was sent.':'The invoice already has the current customer address.');
+    }catch(error){setMsg((error as Error).message||'Could not update the customer address.');}
+    finally{setAddressBusy(false);}
+  };
   const convert=()=>rpc('convert_quote_to_invoice',{p_quote_id:id,p_fraction:Number(fraction)/100,p_issue_date:new Date().toISOString().slice(0,10),p_due_date:null});
   const createCredit=async()=>{const input=prompt('Percentage of the original invoice to credit (1–100)', '100');if(input===null)return;const percentage=Number(input);if(!Number.isFinite(percentage)||percentage<=0||percentage>100){setMsg('Enter a percentage greater than 0 and no more than 100.');return;}const{data,error}=await supabase.rpc('create_credit_note',{p_invoice_id:id,p_fraction:percentage/100,p_issue_date:new Date().toISOString().slice(0,10)});if(error){setMsg(error.message);return;}window.history.pushState({},'',`/sales-documents/${data}`);window.dispatchEvent(new PopStateEvent('popstate'));};
   useEffect(() => {
@@ -104,12 +116,14 @@ export function SalesDocumentDetail({id}:{id:string}) {
   const remove=async()=>{if(!doc||doc.status!=='draft'||!confirm(`Delete this draft ${doc.document_type.replace('_',' ')}?`))return;const{error}=await supabase.from('sales_documents').delete().eq('id',id).eq('status','draft');if(error)return setMsg(error.message);window.history.pushState({},'','/sales-documents');window.dispatchEvent(new PopStateEvent('popstate'))};
 
   if(!doc)return <p>{msg||'Loading…'}</p>;
+  const addressLocked=doc.status!=='draft'&&(workspace?.country==='AE'||!!doc.einvoice_data_snapshot);
   const customer=doc.customer_snapshot||doc.customer||{};
   return <div className="max-w-5xl">
     <button className="text-sm text-blue-600 mb-4" onClick={()=>history.back()}>← Back</button>
     <div className="bg-white border rounded-2xl p-4 sm:p-7">
       {doc.correction_pending_resend&&<div className="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Corrected version not yet resent.</strong> Use Compose email to deliver the corrected PDF to the customer.</div>}
       <div className="flex flex-col gap-4 sm:flex-row sm:justify-between"><div><p className="text-sm uppercase text-gray-500">{doc.document_type.replace('_',' ')}</p><h1 className="text-3xl font-bold">{doc.document_number||'Draft'}</h1>{workspace?.country==='AE'&&doc.document_type!=='quote'&&<a className="inline-block text-blue-700 underline py-2" href={`/e-invoicing?document=${doc.id}`}>Prepare electronic invoice / Docflow check · Powered by DocFlow</a>}<div className="mt-2 text-sm text-gray-600"><p className="font-medium text-gray-800">{customer.company_name||customer.alias}</p>{customer.street_address&&<p>{customer.street_address}</p>}{(customer.zip||customer.city)&&<p>{[customer.zip,customer.city].filter(Boolean).join(' ')}</p>}{customer.country&&<p>{customer.country}</p>}{customer.vat_trn&&<p>UID / VAT ID: {customer.vat_trn}</p>}</div></div><div className="sm:text-right"><span className="capitalize bg-gray-100 px-3 py-1 rounded">{settlement?.settlement_status || (doc.document_type==='credit_note'&&doc.status==='sent'?'Issued':doc.status.replace('_',' '))}</span><p className="text-2xl font-bold mt-3">{doc.currency} {Number(doc.total).toFixed(2)}</p>{doc.document_type==='invoice'&&(Number(doc.amount_paid)>0||Number(settlement?.credited_amount)>0)&&<p className="text-sm text-gray-600">Paid {doc.currency} {Number(doc.amount_paid).toFixed(2)} · Open {doc.currency} {Number(settlement?.amount_due ?? Math.max(0,Number(doc.total)-Number(doc.amount_paid))).toFixed(2)}</p>}</div></div>
+      {doc.document_type==='invoice'&&doc.status!=='void'&&<div className="mt-4 space-y-2"><Button variant="secondary" disabled={addressBusy||addressLocked} onClick={refreshAddress}>{addressBusy?'Updating address…':'Update customer address in invoice'}</Button><p className="text-xs text-gray-500">{addressLocked?'This issued invoice is locked. Correct the address through a linked credit note and replacement invoice.':'Copies only street, city, region, postal code and country from the customer record. Customer name, tax ID, items, amounts and dates stay as they are.'}</p></div>}
       {workspace?.country==='AE'&&doc.status==='draft'&&doc.document_type==='invoice'&&<InvoiceReadiness documentId={doc.id}/>}
       {doc.document_type==='credit_note'&&doc.status==='draft'&&doc.einvoice_data_required&&
         <div className="mt-5 space-y-3 rounded-lg border p-4">
