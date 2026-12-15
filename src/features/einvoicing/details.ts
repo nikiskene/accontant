@@ -4,8 +4,19 @@ export const record = (value: unknown): Row => value !== null && typeof value ==
 const text = (value: unknown) => value == null ? '' : String(value).trim();
 export function invoiceCountryCode(value: unknown): string {
   const country = String(value ?? '').trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(country)) return country==='UK'?'GB':country;
   if (country === 'AUSTRIA' || country === 'ÖSTERREICH') return 'AT';
   if (country === 'UNITED ARAB EMIRATES' || country === 'UAE') return 'AE';
+  const aliases: Record<string,string> = {GERMANY:'DE',DEUTSCHLAND:'DE','UNITED STATES':'US','UNITED STATES OF AMERICA':'US',USA:'US','U.S.A.':'US','UNITED KINGDOM':'GB',UK:'GB',SWITZERLAND:'CH',SCHWEIZ:'CH',FRANCE:'FR',ITALY:'IT',ITALIEN:'IT',SPAIN:'ES',NETHERLANDS:'NL'};
+  if (aliases[country]) return aliases[country];
+  // ISO country names in English and German; never guess unknown names.
+  for (const locale of ['en','de']) {
+    const names = new Intl.DisplayNames([locale], {type:'region'});
+    for (let a=65;a<=90;a++) for (let b=65;b<=90;b++) {
+      const code=String.fromCharCode(a,b);
+      if (names.of(code)?.toUpperCase()===country) return code;
+    }
+  }
   return country;
 }
 export const creditReasons = {
