@@ -33,6 +33,10 @@ struct WorkspaceRoute: Identifiable {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "samly.cc", let state = message.body as? [String: Any], let signedIn = state["signedIn"] as? Bool else { return }
         workspace?.authenticated = signedIn
+        if signedIn, let token = state["token"] as? String, let userID = state["userId"] as? String {
+            workspace?.session = SamlySession(userID: userID, accessToken: token)
+        } else if !signedIn { workspace?.session = nil }
+        if state["plans"] as? Bool == true { workspace?.wantsPlan = true }
         if let path = state["path"] as? String { workspace?.syncTitle(path) }
     }
 }
@@ -40,10 +44,13 @@ struct WorkspaceRoute: Identifiable {
 @MainActor final class Workspace: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     let web: WKWebView
     @Published var authenticated = false
+    @Published var session: SamlySession?
+    @Published var wantsPlan = false
     private let sessionObserver = SessionObserver()
     @Published var loading = false
     @Published var error: String?
     @Published var title = "Overview"
+    @Published var path = "/samly/login"
     @Published var canGoBack = false
     private var observation: NSKeyValueObservation?
 
@@ -57,17 +64,17 @@ struct WorkspaceRoute: Identifiable {
         let sessionScript = WKUserScript(source: """
         (() => {
           function notify() {
-            let authenticated = false;
+            let authenticated = false; let token = null; let userId = null;
             try {
               for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
                 if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
                   const session = JSON.parse(localStorage.getItem(key));
-                  authenticated = authenticated || !!session?.access_token;
+                  authenticated = authenticated || !!session?.access_token; if(session?.access_token){token=session.access_token;userId=session.user?.id;}
                 }
               }
             } catch (_) {}
-            window.webkit.messageHandlers.samlySession.postMessage({ signedIn: authenticated, path: location.pathname });
+            window.webkit.messageHandlers.samlySession.postMessage({ signedIn: authenticated, token, userId, path: location.pathname });
           }
           notify(); window.addEventListener('storage', notify); setInterval(notify, 1500);
         })();
@@ -88,6 +95,10 @@ struct WorkspaceRoute: Identifiable {
         if let chartURL = Bundle.main.url(forResource: "SamlyReports", withExtension: "js"),
            let chartScript = try? String(contentsOf: chartURL, encoding: .utf8) {
             configuration.userContentController.addUserScript(WKUserScript(source: chartScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+        if let commerceURL = Bundle.main.url(forResource: "SamlyCommerce", withExtension: "js"),
+           let commerce = try? String(contentsOf: commerceURL, encoding: .utf8) {
+            configuration.userContentController.addUserScript(WKUserScript(source: commerce, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
         installTheme(configuration)
         open(path)
@@ -125,6 +136,7 @@ struct WorkspaceRoute: Identifiable {
         web.load(URLRequest(url: url))
     }
     func syncTitle(_ path: String) {
+        self.path = path
         if let route = WorkspaceRoute.all.first(where: { $0.path == path }) { title = route.title }
         else if path.hasPrefix("/samly/legal") { title = "Legal & privacy" }
         else if path == "/schedule" { title = "Book a call" }
@@ -176,6 +188,9 @@ struct WorkspaceRoute: Identifiable {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if action.shouldPerformDownload { decisionHandler(.download); return }
+        if url.host == "checkout.stripe.com" || url.host == "billing.stripe.com" {
+            wantsPlan = true; decisionHandler(.cancel); return
+        }
         if url.scheme == "about" || url.scheme == "blob" { decisionHandler(.allow); return }
         if url.scheme == "https", let host = url.host, host == "samly.cc" || host.hasSuffix(".samly.cc") {
             decisionHandler(.allow)
@@ -259,6 +274,9 @@ struct WorkspacePane: View {
 }
 
 struct ContentView: View {
+    @StateObject private var subscriptions = SamlySubscriptions()
+    @State private var showPlan = false
+    @State private var showDeletion = false
     @StateObject private var primary = Workspace(path: "/samly/login")
     @StateObject private var secondary = Workspace(path: "/receipt-inbox")
     @AppStorage("duoEnabled") private var duoEnabled = true
@@ -279,7 +297,7 @@ struct ContentView: View {
     }
     var body: some View {
         GeometryReader { geometry in
-            let supportsDuo = geometry.size.width >= 660 && geometry.size.height >= 600 && !textSize.isAccessibilitySize
+            let supportsDuo = geometry.size.width >= 660 && geometry.size.height >= 600 && !textSize.isAccessibilitySize && !primary.path.hasPrefix("/samly/")
             let availableWidth = max(1, geometry.size.width - 18)
             let minimumFraction = min(0.5, max(0.35, 320 / availableWidth))
             let actualFraction = min(1 - minimumFraction, max(minimumFraction, fraction))
@@ -295,6 +313,12 @@ struct ContentView: View {
                     if supportsDuo && primary.authenticated && !showingWelcome {
                         Button { duoEnabled.toggle() } label: { Label(duoEnabled ? "Single" : "Duo", systemImage: "rectangle.split.2x1") }
                             .font(.subheadline).buttonStyle(.bordered)
+                    }
+                    if primary.authenticated {
+                        Button { showPlan = true } label: { Label("Plan", systemImage: "person.crop.circle.badge.checkmark").labelStyle(.iconOnly).font(.title3).frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Your plan and upgrade")
+                    }
+                    if primary.authenticated {
+                        Menu { Button("Delete account", role: .destructive) { showDeletion = true } } label: { Image(systemName: "person.crop.circle").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Account settings")
                     }
                     Button { showAbout = true } label: { Image(systemName: "info.circle").font(.title3).frame(minWidth: 44, minHeight: 44) }
                         .accessibilityLabel("About Samly and help")
@@ -320,9 +344,21 @@ struct ContentView: View {
                 .onChange(of: primary.authenticated) { _, authenticated in
                     if authenticated {
                         welcomeSeen = true
-                        if primary.web.url?.path == "/samly/login" { primary.open("/companies") }
                         secondary.open("/receipt-inbox")
                     } else { primary.open("/samly/login"); secondary.open("/samly/login") }
+                }
+                .task(id: primary.session) { await subscriptions.configure(primary.session) }
+                .onChange(of: primary.wantsPlan) { _, wants in
+                    if wants { showPlan = true; primary.wantsPlan = false }
+                }
+                .onChange(of: secondary.wantsPlan) { _, wants in
+                    if wants { showPlan = true; secondary.wantsPlan = false }
+                }
+                .sheet(isPresented: $showDeletion) { SamlyDeletionView(workspace: primary) }
+                .sheet(isPresented: $showPlan, onDismiss: {
+                    if primary.web.url?.path == "/samly/app" { primary.open("/dashboard") }
+                }) {
+                    SamlyPlanView(store: subscriptions, onContinue: { showPlan = false; primary.open("/dashboard"); secondary.reload() }, onSetup: { showPlan = false; primary.open("/samly/signup") })
                 }
                 .sheet(isPresented: $showAbout) {
                     SamlyAboutView(onWelcome: { showAbout = false; replayWelcome = true }, onOpen: { path in showAbout = false; proceed(path) })

@@ -32,7 +32,7 @@ struct SamlyWelcomeView: View {
             }
             Text(german ? "Mehr Zeit für\ndie guten Dinge." : "More time for\nthe good stuff.")
                 .font(.system(.largeTitle, design: .rounded, weight: .bold)).fixedSize(horizontal: false, vertical: true)
-            Text(german ? "Rechnungen, Belege und deine Zahlen. An einem ruhigen Ort, mit Samly an deiner Seite." : "Your invoices, receipts and numbers. One calm place, with Samly by your side.")
+            Text(german ? "Rechnungen, Belege und deine Zahlen. Kostenlos starten mit 10 Kunden, 10 ausgestellten Rechnungen und 10 Belegen. Bei Bedarf upgraden." : "Your invoices, receipts and numbers. Start free with 10 customers, 10 issued invoices and 10 receipts. Upgrade when you need more.")
                 .font(.body).foregroundStyle(SamlyStyle.ink.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 13) {
                 benefit("doc.text", german ? "Rechnungen im Griff" : "Invoices under control")

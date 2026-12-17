@@ -52,3 +52,7 @@
  .samly-app-theme .samly-chart-note { margin-top:20px; font-size:12px!important; }
 }
 @media print { .samly-report-overview { display:none!important; } }
+@media screen {
+ html.samly-native-plan-screen #root > main { visibility:hidden; }
+ .samly-app-theme #pricing { display:none!important; }
+}

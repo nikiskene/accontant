@@ -1,6 +1,6 @@
 # Samly for iPhone, iPhone Duo and iPad
 
-Version 1.1 (build 2), bundle cc.samly.app, Apple team Y56U8DFD7X. Open samly.xcodeproj in Xcode. Requires iOS 17 or later. This directory is the version-controlled source; the user's Google Drive Xcode project receives the same source after validation.
+Submission version 1.0 (build 3), bundle cc.samly.app, Apple team Y56U8DFD7X. Open samly.xcodeproj in Xcode. Requires iOS 17 or later. This directory is the version-controlled source; the user's Google Drive Xcode project receives the same source after validation.
 
 ## Release behavior
 
@@ -30,3 +30,9 @@ xcodebuild -project native/ios/samly.xcodeproj -scheme samly -configuration Rele
 Export the signed archive with app-store-connect method and team Y56U8DFD7X. Nothing in this repository automatically uploads or submits a build. Use a manual internal TestFlight group for the Transporter upload if the automatic Xcode group does not accept it.
 
 Validation evidence and remaining limits are recorded in validation/RESULTS.md. Test/fixture values are synthetic. Private company audit results are kept out of the source repository.
+
+## App Store subscription release
+
+See docs/appstore/SAMLY-SUBMISSION.md from the repository root. Product cc.samly.app.monthly uses USD 9.99/month as its base price. The native Welcome and post-signup plan landing permit free access; StoreKit supplies the displayed local price, purchase and restore. Transactions use the Samly account UUID and are checked server-side with Apple’s certificate/signature verifier. Native Stripe checkout links are intercepted. No free-trial claim is made.
+
+The operator is IACy International FZCO. Account settings includes deletion initiation; its separate SQL must be run manually, and the operator must process the request queue within the disclosed 30 days. No automated data purge was implemented or performed. Apple product/group setup, reviewer Sandbox allowlisting, purchases and final App Store metadata remain user-controlled.
