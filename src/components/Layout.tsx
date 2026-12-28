@@ -75,7 +75,7 @@ const navItems: NavItem[] = [
   { name: 'Reports', icon: ClipboardList, path: '/reports', section: 'Accounting' },
   { name: 'Declaration 2026', icon: ClipboardList, path: '/austrian-declaration', country: 'AT', section: 'Accounting' },
   { name: 'Fixed Assets & AfA', icon: ClipboardList, path: '/fixed-assets', country: 'AT', section: 'Accounting' },
-  { name: 'Settings', icon: Settings, path: '/settings', section: 'Accounting' },
+  { name: 'Company settings', icon: Settings, path: '/settings', section: 'Accounting' },
   { name: 'Audit Log', icon: FileText, path: '/audit-log', section: 'Accounting' },
   { name: 'Downpayment tracker', icon: ShieldCheck, path: '/private-insolvency', section: 'Private' },
   { name: 'Downpayment tracker', icon: WalletCards, path: '/downpayment-tracker', section: 'Samly' },
@@ -158,6 +158,7 @@ export function Layout({ children }: LayoutProps) {
                 </div>
                 <button onClick={() => handleNavigation('/samly/app')} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 hover:bg-blue-50">Subscribe</button>
               </div>}
+              <button onClick={()=>handleNavigation('/my-account')} className="mb-2 w-full rounded-lg px-4 py-3 text-left text-gray-200 hover:bg-gray-800"><span className="block font-semibold">{t('Mein Konto','My account')}</span><span className="block truncate text-xs text-gray-400">{user?.email}</span></button>
               <Button
                 variant="ghost"
                 className="w-full justify-start text-gray-300 hover:text-white hover:bg-gray-800"

@@ -1,8 +1,18 @@
+import {FormEvent,useEffect,useState} from 'react';
+import {supabase} from '../lib/supabase';
+import {Button} from '../components/Button';
+import {Input} from '../components/Input';
+import {Select} from '../components/Select';
 import { Building2, ChevronRight, Plus } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 
 export function CompanySwitcher() {
-  const { workspaces, workspaceId, selectWorkspace } = useApp();
+  const { user, workspaces, workspaceId, selectWorkspace, taxYears, selectedTaxYearId } = useApp();
+
+  const [creating,setCreating]=useState(false),[name,setName]=useState(''),[template,setTemplate]=useState(''),[owned,setOwned]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [year,setYear]=useState(taxYears.find(y=>y.id===selectedTaxYearId)?.label||String(new Date().getFullYear()));
+  useEffect(()=>{if(user)void supabase.from('workspace_members').select('workspace_id').eq('user_id',user.id).eq('role','owner').then(({data,error:failure})=>{if(failure)setError(failure.message);else setOwned((data||[]).map(row=>row.workspace_id));});},[user?.id]);
+  const create=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');try{const {data,error:failure}=await supabase.rpc('add_samly_company',{p_legal_name:name.trim(),p_template_workspace_id:template,p_tax_year:Number(year)});if(failure)throw failure;localStorage.setItem('accounting-workspace-id',data as string);window.location.assign('/company-profile');}catch(e){setError(e instanceof Error?e.message:String(e));setBusy(false);}};
 
   const open = (id: string) => {
     selectWorkspace(id);
@@ -32,10 +42,9 @@ export function CompanySwitcher() {
             {company.id === workspaceId && <p className="text-xs text-blue-600 mt-4">Last opened</p>}
           </button>
         ))}
-        <div className="border border-dashed border-gray-300 rounded-2xl p-6 text-gray-500">
-          <Plus className="w-6 h-6 mb-4" />
-          <p className="font-medium text-gray-700">Add legal entity</p>
-          <p className="text-sm mt-1">Created by an administrator after its chart of accounts and tax setup are reviewed.</p>
+        <div className="border border-dashed border-gray-300 rounded-2xl p-6 text-gray-600">
+          <Plus className="w-6 h-6 mb-4" /><h2 className="font-semibold text-gray-900">Add company</h2><p className="mt-2 text-sm">Create a separate ledger and receipt address. Copy the chart and VAT configuration from a company you own in the same country. Review the tax setup before booking.</p>
+          {!creating?<Button className="mt-4" onClick={()=>setCreating(true)}>Add company</Button>:<form onSubmit={create} className="mt-4 space-y-4"><Input label="Legal company name" value={name} onChange={e=>setName(e.target.value)} required maxLength={160}/><Select label="Accounting template / country" value={template} onChange={e=>setTemplate(e.target.value)} required><option value="">Choose a company you own</option>{workspaces.filter(w=>owned.includes(w.id)&&['AT','AE'].includes(w.country)).map(w=><option key={w.id} value={w.id}>{w.legal_name} · {w.country} · {w.base_currency}</option>)}</Select><Input label="First tax year" type="number" min={2000} max={2100} required value={year} onChange={e=>setYear(e.target.value)}/><p className="text-sm">Only chart and VAT configuration are copied. Complete this company's legal details and review accounts and tax codes before using it.</p><div className="flex gap-3"><Button disabled={busy}>{busy?'Creating…':'Create company'}</Button><Button type="button" variant="secondary" disabled={busy} onClick={()=>setCreating(false)}>Cancel</Button></div></form>}{error&&<p role="alert" className="mt-3 text-red-700">{error}</p>}
         </div>
       </div>
     </div>

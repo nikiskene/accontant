@@ -87,6 +87,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId]);
 
+  useEffect(() => {
+    const saved=user?.user_metadata?.language;
+    if(saved==='de'||saved==='en'){localStorage.setItem('samly-language',saved);window.dispatchEvent(new Event('samly-language'));}
+  }, [user?.id]);
+
   const loadWorkspaces = async () => {
     try {
       const { data: memberData, error: memberError } = await supabase

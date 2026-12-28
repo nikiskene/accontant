@@ -1,7 +1,11 @@
-# Account/profile follow-up
+# Profile and company management
 
-Owner requested this as a follow-up, not a blocker for current tax and receipt work (28 December 2026).
+Implemented: visible My account entry; personal name, saved DE/EN preference, confirmed login-email change, password update, company memberships/roles and subscription link. Company settings remain separate. Existing screens are not all translated.
 
-Read-only membership lookup confirmed the owner role on both existing EU and FZCO companies. CompanySwitcher currently renders Add legal entity as an informational placeholder; it does not call a creation API and therefore does not demonstrate a permission failure. Settings is primarily company settings rather than a discoverable personal account/profile screen.
+Run `supabase/manual/112_account_company_management.sql` after migration 111. Add company copies only chart, VAT configuration and mapped posting defaults from a company owned by the caller in AT/AE. It creates a new ledger, chosen tax year, account link and receipt address. Company legal data must be completed and accounting/tax configuration reviewed. Existing transactions, counterparties, balances, bank details and legal identifiers are not copied. No platform-admin access is granted. Existing plan/resource limits remain in force. A company with no configured chart cannot be used as a template.
 
-Implement a visible My account entry with personal details, language, authentication/account controls and company memberships. Keep account ownership, company roles and Samly platform administration distinct. Add an actual owner-authorized company setup flow with the correct country/tax/chart configuration and applicable plan limits. Do not automatically grant platform-admin rights or bypass workspace permissions to provide it.
+Owners can create seven-day invitations for Viewer or Accountant/CFO access to one company. The app creates a shareable link; it does not send emails. Invitees sign in with their own confirmed email and accept in My account. Existing users keep their current role when accepting another invitation; owners change roles explicitly. Owners can revoke invitations, change non-owner roles and remove access. This does not grant access to other companies. Use existing accounting permissions; live permission checks remain owner-tested.
+
+Owner-run checks: save profile; verify login email confirmation and password change; create company from an owned same-country chart and inspect default accounts/tax year/receipt address; invite separate Viewer and Accountant accounts; verify Viewer mutations are rejected and cross-company access stays denied; revoke and confirm access ends. No SQL, browser work or local builds/tests executed by Codex.
+
+Domain: root MX now points to Postmark and owner changed its inbound stream domain to samly.cc. Run migration 113 to add root aliases and change company-specific provisioning/renaming. Existing database aliases are retained, but delivery to the old subdomain requires a separate Postmark inbound stream/server. Do not apply 078 as-is after 111: it would regress company-specific provisioning.
