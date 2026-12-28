@@ -15,7 +15,7 @@ export function ReceiptAllocation({value:l,index,multiple,accounts,codes,country
  const [privateEnabled,setPrivateEnabled]=useState(false);
  const [partialEnabled,setPartialEnabled]=useState(false);
  const [partialVat,setPartialVat]=useState(false);
- const update=(key:keyof Allocation,value:string|number)=>onChange({...l,[key]:value});
+ const update=(key:keyof Allocation,value:string|number)=>onChange({...l,[key]:value,...(key==='description'?{description_inherited:false}:{})});
  const privateVisible=privateEnabled||l.private_percent!==0;
  const partialVisible=partialEnabled||l.deductible_percent!==100;
  const vatVisible=(l.tax>0&&l.private_percent<100)||!Number.isFinite(l.vat_recovery_percent)||l.vat_recovery_percent<0||l.vat_recovery_percent>100;
