@@ -1,5 +1,5 @@
 export interface Allocation {
- description_inherited?: boolean;
+ description_inherited?: boolean; restaurant_part?: '20'|'10'|'tip';
  account_id: string; vat_code_id: string; description: string; gross: number; tax: number; tax_rate: number;
  private_percent: number; deductible_percent: number; vat_recovery_percent: number;
 }
@@ -59,3 +59,6 @@ export function inheritAllocationPurpose(booking:Booking,purpose:string):Booking
  });
  return changed?{...booking,lines}:booking;
 }
+
+export const isUnusedRestaurantLine=(line:Allocation)=>!!line.restaurant_part&&line.gross===0&&line.tax===0;
+export const bookingForPosting=(booking:Booking):Booking=>({...booking,lines:booking.lines.filter(line=>!isUnusedRestaurantLine(line))});

@@ -8,14 +8,18 @@ import {allocationAmounts,type Allocation} from './model';
 interface Props {
  value:Allocation; index:number; multiple:boolean; accounts:Account[]; codes:VatCode[];
  country?:string; currency:string|null; errors:Record<string,string>;
- requireVatCode?:boolean; receiptPrivatePercent?:number|null; calculatedAmounts?:ReturnType<typeof allocationAmounts>; remainingGross?:number;
+ optionalEmpty?:boolean; requireVatCode?:boolean; receiptPrivatePercent?:number|null; calculatedAmounts?:ReturnType<typeof allocationAmounts>; remainingGross?:number;
  onChange:(value:Allocation)=>void; onRemove:()=>void;
 }
-export function ReceiptAllocation({value:l,index,multiple,accounts,codes,country,currency,errors,onChange,onRemove,receiptPrivatePercent,calculatedAmounts,remainingGross,requireVatCode}:Props){
+export function ReceiptAllocation({value:l,index,multiple,accounts,codes,country,currency,errors,onChange,onRemove,receiptPrivatePercent,calculatedAmounts,remainingGross,requireVatCode,optionalEmpty}:Props){
  const [privateEnabled,setPrivateEnabled]=useState(false);
  const [partialEnabled,setPartialEnabled]=useState(false);
  const [partialVat,setPartialVat]=useState(false);
- const update=(key:keyof Allocation,value:string|number)=>onChange({...l,[key]:value,...(key==='description'?{description_inherited:false}:{})});
+ const update=(key:keyof Allocation,value:string|number)=>{
+  const patch:Partial<Allocation>=key==='description'?{description_inherited:false}:{};
+  if(key==='gross'&&Math.abs(l.tax-Math.round(l.gross*l.tax_rate/(100+l.tax_rate)*100)/100)<.005)patch.tax=Math.round(Number(value)*l.tax_rate/(100+l.tax_rate)*100)/100;
+  onChange({...l,[key]:value,...patch});
+ };
  const privateVisible=privateEnabled||l.private_percent!==0;
  const partialVisible=partialEnabled||l.deductible_percent!==100;
  const vatVisible=(l.tax>0&&l.private_percent<100)||!Number.isFinite(l.vat_recovery_percent)||l.vat_recovery_percent<0||l.vat_recovery_percent>100;
@@ -23,16 +27,17 @@ export function ReceiptAllocation({value:l,index,multiple,accounts,codes,country
  const expectedVat=Math.round((l.gross*l.tax_rate/(100+l.tax_rate)+Number.EPSILON)*100)/100;
  const mismatch=l.tax_rate>0&&Math.abs(l.tax-expectedVat)>.01;
  const inputVat=country==='AT'?'Input VAT (Vorsteuer)':'Input VAT';
- return <section className="border rounded-xl p-4 space-y-4">
+ return <section onInvalidCapture={event=>{const details=(event.target as HTMLElement).closest('details');if(details)details.open=true;}} className="border rounded-xl p-4 space-y-4">
   <div className="flex justify-between items-center gap-3"><h3 className="font-semibold">{multiple?`Subamount ${index+1}`:'Expense and VAT'}</h3>{multiple&&<Button type="button" variant="secondary" onClick={onRemove}>Remove split</Button>}</div>
   <div className="grid sm:grid-cols-2 gap-3">
    <Select label="What kind of expense is this?" aria-label={`Expense account ${index+1}`} error={errors.allocation_account} value={l.account_id} onChange={e=>update('account_id',e.target.value)}><option value="">Choose expense account</option>{accounts.filter(a=>['expense','cogs','asset'].includes(a.type)).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select>
-   {(multiple||(remainingGross!=null&&Math.abs(remainingGross-l.gross)>.005))&&<Input label="Subamount including VAT" error={errors.allocation_gross} type="number" min=".01" step=".01" value={l.gross} onChange={e=>update('gross',Number(e.target.value))}/>}
-   <Select required={requireVatCode||multiple} label="VAT code" aria-label={`VAT code ${index+1}`} value={l.vat_code_id} onChange={e=>{const code=codes.find(item=>item.id===e.target.value);const rate=code?code.vat_rate*100:0;onChange({...l,vat_code_id:e.target.value,tax_rate:rate,tax:Math.round(l.gross*rate/(100+rate)*100)/100});}}><option value="">{requireVatCode||multiple?'Choose VAT classification (including 0%)':'Manual / no code'}</option>{codes.filter(c=>c.applies_to!=='sales').map(c=><option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</Select>
-   {(!l.vat_code_id||mismatch||l.tax>0||l.tax_rate>0||errors.allocation_tax)&&<><Input label="VAT rate on receipt (%)" aria-label={`VAT rate ${index+1}`} type="number" min="0" max="100" step=".01" value={l.tax_rate} onChange={e=>update('tax_rate',Number(e.target.value))}/><Input label="VAT amount on receipt" aria-label={`VAT amount ${index+1}`} error={errors.allocation_tax} type="number" min="0" step=".01" value={l.tax} onChange={e=>update('tax',Number(e.target.value))}/></>}
+   {(multiple||(remainingGross!=null&&Math.abs(remainingGross-l.gross)>.005))&&<Input label="Subamount including VAT" error={errors.allocation_gross} type="number" min={l.restaurant_part?"0":".01"} step=".01" value={l.gross} onChange={e=>update('gross',Number(e.target.value))}/>}
+   <Select required={!optionalEmpty&&(requireVatCode||multiple)} label="VAT code" aria-label={`VAT code ${index+1}`} value={l.vat_code_id} onChange={e=>{const code=codes.find(item=>item.id===e.target.value);const rate=code?code.vat_rate*100:0;onChange({...l,vat_code_id:e.target.value,tax_rate:rate,tax:Math.round(l.gross*rate/(100+rate)*100)/100});}}><option value="">{requireVatCode||multiple?'Choose VAT classification (including 0%)':'Manual / no code'}</option>{codes.filter(c=>c.applies_to!=='sales').map(c=><option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</Select>
+   <p className="self-end py-3 text-sm text-gray-600">VAT on receipt: <strong>{Number(l.tax||0).toFixed(2)} {currency}</strong> · {l.tax_rate}%</p>
   </div>
   {errors.allocation_gross&&!multiple&&<p role="alert" className="text-sm text-red-700">{errors.allocation_gross} Edit the total in Receipt details.</p>}
-  {(l.tax_rate>0||mismatch)&&<div className="text-sm space-y-2">{mismatch&&<p className="text-amber-800">The total implies {expectedVat.toFixed(2)} VAT at {l.tax_rate}%. Compare with the printed receipt; a manual exception is allowed.</p>}<Button type="button" variant="secondary" onClick={()=>update('tax',expectedVat)}>Calculate VAT from total</Button></div>}
+  <details className="text-sm" open={mismatch||!!errors.allocation_tax}><summary className={`cursor-pointer min-h-11 py-3 ${mismatch?'text-amber-800':'text-blue-700'}`}>{mismatch?'VAT differs from the calculated amount · review':'Edit VAT amount / rate (optional correction)'}</summary><div className="grid sm:grid-cols-2 gap-3"><Input label="VAT rate on receipt (%)" aria-label={`VAT rate ${index+1}`} type="number" min="0" max="100" step=".01" value={l.tax_rate} onChange={e=>update('tax_rate',Number(e.target.value))}/><Input label="VAT amount on receipt" aria-label={`VAT amount ${index+1}`} error={errors.allocation_tax} type="number" min="0" step=".01" value={l.tax} onChange={e=>update('tax',Number(e.target.value))}/></div>{mismatch&&<p className="my-2 text-amber-800">The total implies {expectedVat.toFixed(2)} VAT at {l.tax_rate}%. Compare with the printed receipt.</p>}<Button type="button" variant="secondary" onClick={()=>update('tax',expectedVat)}>Calculate VAT from total</Button></details>
+  <details className="rounded-lg border p-3"><summary className="cursor-pointer text-sm font-medium min-h-11 py-3">VAT recovery, private share and deductibility</summary>
   {vatVisible&&<div className="space-y-2"><Select label={`Will you reclaim ${inputVat.toLowerCase()}?`} aria-label={`VAT recovery ${index+1}`} value={recoveryMode} onChange={e=>{setPartialVat(e.target.value==='partial');if(e.target.value!=='partial')update('vat_recovery_percent',e.target.value==='full'?100:0);}}><option value="none">No — include VAT in the expense</option><option value="full">Yes — all VAT on the business share</option><option value="partial">Only part of the VAT on the business share</option></Select>{recoveryMode==='partial'&&<Input label="Recoverable VAT on the business share (%)" aria-label={`VAT recovery percentage ${index+1}`} error={errors.allocation_percentages} type="number" min="0" max="100" step=".01" value={l.vat_recovery_percent} onChange={e=>update('vat_recovery_percent',Number(e.target.value))}/>}<p className="text-sm text-gray-500">Choose the amount you are entitled to reclaim. VAT recovery and expense deductibility are separate decisions.</p></div>}
   <div className="space-y-3 border-t pt-3">
    {receiptPrivatePercent!=null?<p className="text-sm">Receipt-wide Privatanteil: {receiptPrivatePercent}% — applied once to this subamount.</p>:<>
@@ -43,8 +48,9 @@ export function ReceiptAllocation({value:l,index,multiple,accounts,codes,country
    {partialVisible&&<><Input label="Tax-deductible business expense (%)" aria-label={`Deductible percentage ${index+1}`} error={errors.allocation_percentages} type="number" min="0" max="100" step=".01" value={l.deductible_percent} onChange={e=>update('deductible_percent',Number(e.target.value))}/><p className="text-sm text-gray-500">Enter the deductible percentage of the business expense: 0 means none, 100 means all. This does not change the private share or VAT recovery.</p></>}
   </div>
   {l.private_percent>0&&l.deductible_percent<100&&<p className="text-sm rounded-lg bg-amber-50 text-amber-900 p-3">Both reductions apply: {l.private_percent}% is private, then {l.deductible_percent}% of the remaining business expense is tax-deductible. Check that you intend both reductions.</p>}
+  </details>
   {errors.allocation_values&&<p role="alert" className="text-red-700 text-sm">{errors.allocation_values}</p>}
-  {multiple?<Input required label="Subamount description / dedication" value={l.description} onChange={e=>update('description',e.target.value)} placeholder="Food, beverages, reminder fee…"/>:<details><summary className="cursor-pointer text-sm text-blue-700 min-h-11 py-3">Separate description (optional)</summary><Input label="Line description" value={l.description} onChange={e=>update('description',e.target.value)}/></details>}
+  {multiple?<Input required={!optionalEmpty} label="Subamount description / dedication" value={l.description} onChange={e=>update('description',e.target.value)} placeholder="Food, beverages, reminder fee…"/>:<details><summary className="cursor-pointer text-sm text-blue-700 min-h-11 py-3">Separate description (optional)</summary><Input label="Line description" value={l.description} onChange={e=>update('description',e.target.value)}/></details>}
   {remainingGross!=null&&remainingGross>0&&Math.abs(remainingGross-l.gross)>.005&&<Button type="button" variant="secondary" onClick={()=>update('gross',remainingGross)}>Use remaining {remainingGross.toFixed(2)} {currency}</Button>}
   <p className="text-sm rounded-lg bg-gray-50 p-3">{(()=>{try{const a=calculatedAmounts||allocationAmounts(l);return `Private ${a.privateAmount.toFixed(2)} · VAT to reclaim ${a.recoverableVat.toFixed(2)} · Tax-deductible expense ${a.deductible.toFixed(2)} · Non-deductible expense ${a.nonDeductible.toFixed(2)} ${currency||''}`;}catch{return 'Check the amounts and percentages above.';}})()}</p>
  </section>;
