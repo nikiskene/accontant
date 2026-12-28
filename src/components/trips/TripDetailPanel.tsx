@@ -15,7 +15,7 @@ function todayISO() {
 
 // DB-allowed statuses: draft, submitted, filed
 function isReadOnlyStatus(s: string | null | undefined) {
-  return s === 'submitted' || s === 'filed';
+  return s !== 'draft';
 }
 
 export function TripDetailPanel(props: {
@@ -43,18 +43,24 @@ export function TripDetailPanel(props: {
   const [loadError,setLoadError]=useState('');
 
   const [saving, setSaving] = useState(false);
-  const [preparing, setPreparing] = useState(false);
+  const [editingId,setEditingId]=useState<string|null>(null);
+  const [editingExpected,setEditingExpected]=useState<Record<string,unknown>|null>(null);
+  const formRef=useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   const status = trip?.status ?? 'draft';
   const readOnly = isReadOnlyStatus(status);
 
-  // Step 1 button: only in draft
-  const canPrepare = status === 'draft';
+  const canClose=status==='draft'||status==='submitted';
+  const hasUnsavedReceipt=!!editingId||!!amount.trim()||!!merchant.trim()||!!desc.trim();
+  const leaveTrip=()=>{if(hasUnsavedReceipt&&!window.confirm('Discard the unsaved receipt details? Saved receipts and the trip draft will be kept.'))return;onClose();};
 
-  // Step 2 button: after prepare, trip becomes submitted
-  const canSubmit = status === 'submitted';
+  useEffect(()=>{
+    if(!open||!hasUnsavedReceipt)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);
+  },[open,hasUnsavedReceipt]);
 
   useEffect(() => {
     if (open && tripId) void load();
@@ -64,6 +70,7 @@ export function TripDetailPanel(props: {
 
   useEffect(() => {
     if (!open) return;
+    setEditingId(null);setEditingExpected(null);
     setDate(todayISO());
     setMerchant('');
     setAmount('');
@@ -83,6 +90,20 @@ export function TripDetailPanel(props: {
     try{const data=await loadTripRows(workspaceId,tripId);if(request===loadVersion.current)setRows(data);}catch(error){if(request===loadVersion.current){setRows([]);setLoadError(error instanceof Error?error.message:'Could not load trip expenses.');}}finally{if(request===loadVersion.current)setLoading(false);}
   };
 
+  const cancelEdit=()=>{setEditingId(null);setEditingExpected(null);setAmount('');setMerchant('');setDesc('');};
+  const editExpense=async(row:TripExpenseRow)=>{
+    if(readOnly||saving)return;
+    setSaving(true);const version=loadVersion.current;
+    try{
+      const {data,error}=await supabase.from('trip_expenses').select('*').eq('id',row.trip_expense_id).eq('workspace_id',workspaceId).eq('trip_id',tripId).single();
+      if(error)throw error;if(version!==loadVersion.current)return;
+      if(data.allowance_kind)return alert('Edit calculated allowances in Daily and overnight allowances.');
+      setEditingId(data.id);setEditingExpected(Object.fromEntries(['expense_date','merchant','description','gross_amount','currency','account_id','vat_code_id','expense_category'].map(key=>[key,data[key]])));
+      setDate(data.expense_date);setMerchant(data.merchant||'');setDesc(data.description||'');setAmount(String(data.gross_amount));setCurrency(data.currency as Currency);setAccountId(data.account_id||'');setVatCodeId(data.vat_code_id||'');setCategory(data.expense_category||'other');
+      formRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(error){alert(error instanceof Error?error.message:'Could not open this receipt.');}finally{setSaving(false);}
+  };
+
   const add = async () => {
     if (readOnly) return;
 
@@ -92,18 +113,10 @@ export function TripDetailPanel(props: {
 
     setSaving(true);
 
-    const { error } = await supabase.from('trip_expenses').insert({
-      workspace_id: workspaceId,
-      trip_id: tripId,
-      expense_date: date,
-      merchant: merchant || null,
-      description: desc || null,
-      gross_amount: amt,
-      expense_category:category,
-      account_id:accountId,vat_code_id:vatCodeId,
-      currency,
-      status: 'draft',
-    });
+    const values={expense_date:date,merchant:merchant||null,description:desc||null,gross_amount:amt,expense_category:category,account_id:accountId,vat_code_id:vatCodeId,currency};
+    const {error}=editingId
+      ?await supabase.rpc('edit_trip_expense',{p_id:editingId,p_expected:editingExpected,p_data:values})
+      :await supabase.from('trip_expenses').insert({...values,workspace_id:workspaceId,trip_id:tripId,status:'draft'});
 
     if (error) {
       console.error(error);
@@ -112,51 +125,19 @@ export function TripDetailPanel(props: {
       return;
     }
 
-    setAmount('');
-    setMerchant('');
-    setDesc('');
+    cancelEdit();
     await load();
 
     setSaving(false);
   };
 
-  const prepareTrip = async () => {
-    if (!canPrepare) return;
-
-    try {
-      setPreparing(true);
-
-      const res = await supabase.rpc('prepare_trip', { p_trip_id: tripId });
-      if (res.error) throw res.error;
-
-      // IMPORTANT: prepare_trip should set trip status -> 'submitted'
-      onTripUpdated?.({ id: tripId, status: 'submitted' });
-      await load();
-    } catch (e: any) {
-      console.error(e);
-      alert(e?.message ?? String(e));
-    } finally {
-      setPreparing(false);
-    }
-  };
-
-  const submitTrip = async () => {
-    if (!canSubmit) return;
-
-    try {
-      setSubmitting(true);
-
-      const res = await supabase.rpc('submit_trip', { p_trip_id: tripId });
-      if (res.error) throw res.error;
-
-      onTripUpdated?.({ id: tripId, status: 'filed' });
-      await load();
-    } catch (e: any) {
-      console.error(e);
-      alert(e?.message ?? String(e));
-    } finally {
-      setSubmitting(false);
-    }
+  const closeTrip=async()=>{
+    if(!canClose||hasUnsavedReceipt)return;
+    if(!window.confirm('Close this trip? Its receipts and expense summary will be locked, and unposted trip expenses will be posted.'))return;
+    setSubmitting(true);
+    try{const {error}=await supabase.rpc('close_trip',{p_trip_id:tripId});if(error)throw error;onTripUpdated?.({id:tripId,status:'filed'});await load();}
+    catch(error){alert(error instanceof Error?error.message:'Could not close the trip. It remains open if posting failed.');}
+    finally{setSubmitting(false);}
   };
 
   const downloadPdf = async () => {
@@ -177,7 +158,7 @@ export function TripDetailPanel(props: {
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        onClick={onClose}
+        onClick={leaveTrip}
         className="absolute inset-0 bg-black/30"
         aria-label="Close trip details"
       />
@@ -191,40 +172,34 @@ export function TripDetailPanel(props: {
               {trip?.end_date ? new Date(trip.end_date).toLocaleDateString() : '-'}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              Status: <span className="font-medium">{String(status).toUpperCase()}</span>
+              Status: <span className="font-medium">{status==='draft'?'OPEN':status==='filed'?'CLOSED':'READY TO CLOSE'}</span>
               {readOnly ? ' (read-only)' : ''}
             </div>
           </div>
 
           <div className="shrink-0 flex flex-col sm:flex-row flex-wrap gap-2 justify-end">
-            <Button variant="secondary" onClick={onClose}>
-              Close
+            <Button variant="secondary" onClick={leaveTrip}>
+              Back
             </Button>
 
             <Button variant="secondary" onClick={downloadPdf} disabled={downloading||loading||!!loadError}>
               {downloading ? 'Preparing…' : 'Download PDF'}
             </Button>
 
-            {canPrepare && (
-              <Button onClick={prepareTrip} disabled={preparing||loading||!!loadError}>
-                {preparing ? 'Preparing…' : 'Prepare'}
-              </Button>
-            )}
+            {canClose&&<Button onClick={closeTrip} disabled={submitting||saving||loading||!!loadError||hasUnsavedReceipt}>{submitting?'Closing…':'Close trip'}</Button>}
 
-            {canSubmit && (
-              <Button onClick={submitTrip} disabled={submitting||loading||!!loadError}>
-                {submitting ? 'Submitting…' : 'Submit'}
-              </Button>
-            )}
           </div>
         </div>
 
         <div className="p-4 sm:p-6 overflow-auto space-y-6">
           <p className="rounded-lg bg-blue-50 p-3 text-sm">Entire trip allocated to <strong>{workspace?.legal_name}</strong>. Receipts booked in the receipt inbox appear here without being posted twice.</p>
+          {!readOnly&&<p className="text-sm text-gray-600">This trip is saved as a draft. Add receipt or Save changes saves each receipt immediately; typing is not autosaved. Close trip locks the saved receipts and final summary.</p>}
+          {hasUnsavedReceipt&&<p role="status" className="text-sm text-amber-900">Unsaved receipt details. Save this receipt or discard its changes before leaving or closing the trip.</p>}
           {loadError&&<p role="alert" className="text-red-700">{loadError}</p>}
           <TripAllowances tripId={tripId} readOnly={readOnly} onUpdated={load}/>
-          <TripReceiptForm
-            locked={readOnly}
+          {!readOnly&&<div ref={formRef}><TripReceiptForm
+            editing={!!editingId} onCancelEdit={cancelEdit} dirty={hasUnsavedReceipt}
+            locked={readOnly||saving||submitting}
             accounts={accounts} codes={vatCodes} accountId={accountId} vatCodeId={vatCodeId} onAccountChange={setAccountId} onVatCodeChange={setVatCodeId} reportingCurrency={workspace?.base_currency||''}
             date={date}
             merchant={merchant}
@@ -242,15 +217,16 @@ export function TripDetailPanel(props: {
               if (patch.desc !== undefined) setDesc(patch.desc);
             }}
             onAdd={add}
-          />
+          /></div>}
 
           <TripReceiptsTable
             loading={loading}
+            editable={!readOnly&&!saving&&!submitting} onEdit={editExpense}
             rows={rows}
             reportingCurrency={workspace?.base_currency||''}
           />
 
-          {readOnly && <div className="text-sm text-gray-600">This trip is submitted/filed and read-only.</div>}
+          {readOnly && <div className="text-sm text-gray-600">This trip is closed or submitted. Its receipts and expense summary are locked.</div>}
         </div>
       </div>
     </div>

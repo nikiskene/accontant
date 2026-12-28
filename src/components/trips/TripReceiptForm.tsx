@@ -10,6 +10,7 @@ export type Currency = (typeof CURRENCIES)[number];
 export function TripReceiptForm(props: {
   accounts:Account[]; codes:VatCode[]; accountId:string; vatCodeId:string;
   onAccountChange:(id:string)=>void; onVatCodeChange:(id:string)=>void; reportingCurrency:string;
+  editing?:boolean; dirty?:boolean; onCancelEdit?:()=>void;
   locked: boolean;
   date: string;
   merchant: string;
@@ -22,11 +23,11 @@ export function TripReceiptForm(props: {
   category?:string;
   onCategoryChange?:(value:string)=>void;
 }) {
-  const { accounts,codes,accountId,vatCodeId,onAccountChange,onVatCodeChange,reportingCurrency,locked, date, merchant, amount, currency, desc, onChange, onAdd, saving, category, onCategoryChange } = props;
+  const { editing,dirty,onCancelEdit,accounts,codes,accountId,vatCodeId,onAccountChange,onVatCodeChange,reportingCurrency,locked, date, merchant, amount, currency, desc, onChange, onAdd, saving, category, onCategoryChange } = props;
 
   return (
     <div className="bg-gray-50 rounded-lg p-4">
-      <div className="text-sm font-semibold text-gray-900 mb-3">Add Receipt</div>
+      <div className="text-sm font-semibold text-gray-900 mb-3">{editing?'Edit receipt':'Add receipt'}</div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div className="lg:col-span-2">
@@ -89,8 +90,9 @@ export function TripReceiptForm(props: {
           Converted to {reportingCurrency} using the expense-date exchange rate. For private shares or restricted VAT, book through the receipt inbox and select this trip.
         </div>
 
+        {dirty&&<Button variant="secondary" disabled={saving} onClick={onCancelEdit}>{editing?'Cancel edit':'Discard unsaved receipt'}</Button>}
         <Button onClick={onAdd} disabled={locked || saving}>
-          {saving ? 'Saving…' : 'Add Receipt'}
+          {saving?'Saving…':editing?'Save changes':'Add receipt'}
         </Button>
       </div>
     </div>

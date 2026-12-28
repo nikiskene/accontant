@@ -157,8 +157,7 @@ export function TripCreateModal(props: {
           <AllowanceFields country={workspace?.country || ''} value={allowances} onChange={setAllowances} disabled={saving}/>
           {allowances.eligible_business_trip&&<div className="grid gap-3 sm:grid-cols-2"><Select label="Allowance expense account" value={allowanceAccount} onChange={e=>setAllowanceAccount(e.target.value)}><option value="">Choose account</option>{accounts.filter(a=>a.is_active&&a.type==='expense').map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select><Select label="VAT classification (no input VAT claim)" value={allowanceVat} onChange={e=>setAllowanceVat(e.target.value)}><option value="">Choose classification</option>{vatCodes.filter(v=>Number(v.vat_rate)===0&&v.applies_to!=='sales').map(v=><option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}</Select></div>}
           <div className="text-xs text-gray-500">
-            Status is created as <span className="font-medium">DRAFT</span>. Use Submit in Trip
-            Details to lock and file later.
+            The trip starts <span className="font-medium">OPEN</span>. Edit receipts until you choose Close trip to lock the summary and post its expenses.
           </div>
 
           {errorMsg && (

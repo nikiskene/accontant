@@ -23,7 +23,7 @@ function formatDate(d: string | null | undefined) {
 
 function normalizeStatus(status: TripStatus | string): 'draft' | 'locked' | 'filed' {
   if (status === 'filed') return 'filed';
-  if (status === 'locked') return 'locked';
+  if (status === 'locked'||status==='submitted') return 'locked';
   return 'draft';
 }
 
@@ -37,9 +37,9 @@ function badge(status: TripStatus | string): ReactNode {
   };
 
   const label: Record<typeof s, string> = {
-    draft: 'DRAFT',
-    locked: 'READY',
-    filed: 'FILED',
+    draft: 'OPEN',
+    locked: 'READY TO CLOSE',
+    filed: 'CLOSED',
   };
 
   return <span className={`px-2 py-1 text-xs font-medium rounded ${styles[s]}`}>{label[s]}</span>;
