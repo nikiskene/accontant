@@ -15,8 +15,8 @@ export type AllowanceInputs = {
 
 export function AllowanceFields({country,value,onChange,disabled=false}:{country:string;value:AllowanceInputs;onChange:(v:AllowanceInputs)=>void;disabled?:boolean}) {
   const {workspaceId}=useApp();
-  const [policy,setPolicy]=useState<{daily_uae_gcc:number;daily_international:number}|null>(null);
-  useEffect(()=>{let active=true;setPolicy(null);if(country==='AE'&&workspaceId)void supabase.from('trip_travel_policies').select('daily_uae_gcc,daily_international').eq('workspace_id',workspaceId).maybeSingle().then(({data})=>{if(active)setPolicy(data);});return()=>{active=false;};},[country,workspaceId]);
+  const [policy,setPolicy]=useState<{daily_uae_gcc:number;daily_international:number;effective_from:string}|null>(null);
+  useEffect(()=>{let active=true;setPolicy(null);if(country==='AE'&&workspaceId)void supabase.from('trip_travel_policies').select('daily_uae_gcc,daily_international,effective_from').eq('workspace_id',workspaceId).maybeSingle().then(({data})=>{if(active)setPolicy(data);});return()=>{active=false;};},[country,workspaceId]);
   const set=(patch:Partial<AllowanceInputs>)=>onChange({...value,...patch});
   const rate=rates.find(r=>r.key===value.rate_key);
   if (!['AT','AE'].includes(country)) return null;
@@ -29,7 +29,7 @@ export function AllowanceFields({country,value,onChange,disabled=false}:{country
       {rate&&<p className="text-sm">Daily rate €{rate.daily.toFixed(2)} · Overnight rate €{rate.nightly.toFixed(2)}. Verified for 2025–2026.</p>}
     </>:<>
       <Select label="Destination region" value={value.region || ''} disabled={disabled} onChange={e=>set({region:e.target.value})}><option value="">Choose region</option><option value="uae_gcc">UAE / GCC (AE, SA, BH, KW, OM, QA)</option><option value="international">Elsewhere</option></Select>
-      <p className="text-sm text-gray-600">{policy?`Company policy: AED ${Number(policy.daily_uae_gcc).toFixed(2)}/day UAE/GCC · AED ${Number(policy.daily_international).toFixed(2)}/day elsewhere. `:''}An approved company policy supplies the daily rate. Hotels and flights use actual receipts; there is no statutory UAE overnight flat rate.</p>
+      <p className="text-sm text-gray-600">{policy?`Company policy: AED ${Number(policy.daily_uae_gcc).toFixed(2)}/day UAE/GCC · AED ${Number(policy.daily_international).toFixed(2)}/day elsewhere. Applies to trips starting on or after ${policy.effective_from}. `:''}An approved company policy supplies the daily rate. Hotels and flights use actual receipts; there is no statutory UAE overnight flat rate.</p>
     </>}
     <div className="grid gap-3 sm:grid-cols-2">
       <Input type="datetime-local" label={`Allowance start (${country==='AT'?'Vienna':'Dubai'} time)`} value={value.departure || ''} disabled={disabled} onChange={e=>set({departure:e.target.value})}/>

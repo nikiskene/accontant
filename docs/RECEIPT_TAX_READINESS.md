@@ -12,6 +12,8 @@ Paste the complete contents of `docs/RECEIPT_TAX_READINESS.sql` into the **samly
 
 The bundle checks the existing travel-allowance and currency-conversion foundation before changing anything. Its final read-only result shows the configured aliases and required function availability. Keep that result for the release handoff.
 
+4. `100_explain_allowance_policy_dates.sql`: shows the actual policy-date blocker instead of claiming complete fields are missing. Does not backdate the company policy.
+
 ## Release sequence
 
 After the SQL succeeds, deploy both edge functions to `ndktajhxihahgfdcsuij`:
