@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Button } from '../Button';
 import { useApp } from '../../contexts/AppContext';
+import type {TripClosingReadiness} from '../../utils/tripReadiness';
 import { TripAllowances } from '../../features/travel/TripAllowances';
 
 import { downloadTripPdf, loadTripRows, TripExpenseRow, TripRowLike } from '../../utils/tripPdf';
@@ -41,6 +42,7 @@ export function TripDetailPanel(props: {
   const [category,setCategory]=useState('other');
   const [accountId,setAccountId]=useState(''),[vatCodeId,setVatCodeId]=useState('');
   const [loadError,setLoadError]=useState('');
+  const [readiness,setReadiness]=useState<TripClosingReadiness|null>(null),[checkError,setCheckError]=useState('');
 
   const [saving, setSaving] = useState(false);
   const [editingId,setEditingId]=useState<string|null>(null);
@@ -86,8 +88,8 @@ export function TripDetailPanel(props: {
 
     setLoading(true);
 
-    setLoadError('');const request=++loadVersion.current;
-    try{const data=await loadTripRows(workspaceId,tripId);if(request===loadVersion.current)setRows(data);}catch(error){if(request===loadVersion.current){setRows([]);setLoadError(error instanceof Error?error.message:'Could not load trip expenses.');}}finally{if(request===loadVersion.current)setLoading(false);}
+    setLoadError('');setReadiness(null);setCheckError('');const request=++loadVersion.current;
+    try{const [data,checks]=await Promise.all([loadTripRows(workspaceId,tripId),supabase.rpc('trip_closing_readiness',{p_trip_id:tripId})]);if(request===loadVersion.current){setRows(data);if(checks.error)setCheckError('Closing checks are unavailable. Refresh checks before closing.');else setReadiness(checks.data as TripClosingReadiness);}}catch(error){if(request===loadVersion.current){setRows([]);setLoadError(error instanceof Error?error.message:'Could not load trip expenses.');}}finally{if(request===loadVersion.current)setLoading(false);}
   };
 
   const cancelEdit=()=>{setEditingId(null);setEditingExpected(null);setAmount('');setMerchant('');setDesc('');};
@@ -132,7 +134,7 @@ export function TripDetailPanel(props: {
   };
 
   const closeTrip=async()=>{
-    if(!canClose||hasUnsavedReceipt)return;
+    if(!canClose||hasUnsavedReceipt||!readiness?.ready)return;
     if(!window.confirm('Close this trip? Its receipts and expense summary will be locked, and unposted trip expenses will be posted.'))return;
     setSubmitting(true);
     try{const {error}=await supabase.rpc('close_trip',{p_trip_id:tripId});if(error)throw error;onTripUpdated?.({id:tripId,status:'filed'});await load();}
@@ -179,7 +181,7 @@ export function TripDetailPanel(props: {
               {downloading ? 'Preparing…' : 'Download PDF'}
             </Button>
 
-            {canClose&&<Button onClick={closeTrip} disabled={submitting||saving||loading||!!loadError||hasUnsavedReceipt}>{submitting?'Closing…':'Close trip'}</Button>}
+            {canClose&&<Button onClick={closeTrip} disabled={submitting||saving||loading||!!loadError||hasUnsavedReceipt||!readiness?.ready}>{submitting?'Closing…':'Close trip'}</Button>}
 
           </div>
         </div>
@@ -189,15 +191,7 @@ export function TripDetailPanel(props: {
           {!readOnly&&<p className="text-sm text-gray-600">This trip is saved as a draft. Add receipt or Save changes saves each receipt immediately; typing is not autosaved. Close trip locks the saved receipts and final summary.</p>}
           {hasUnsavedReceipt&&<p role="status" className="text-sm text-amber-900">Unsaved receipt details. Save this receipt or discard its changes before leaving or closing the trip.</p>}
           {loadError&&<p role="alert" className="text-red-700">{loadError}</p>}
-          <div className={`grid items-start gap-5 lg:gap-6 ${readOnly?'grid-cols-1':'grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]'}`}>
-            <section aria-label="Saved trip receipts" className="min-w-0 rounded-xl bg-white shadow-sm">
-          <TripReceiptsTable
-            loading={loading}
-            editable={!readOnly&&!saving&&!submitting} onEdit={editExpense}
-            rows={rows}
-            reportingCurrency={workspace?.base_currency||''}
-          />
-            </section>
+          <div className={`grid items-start gap-5 lg:gap-6 ${readOnly?'grid-cols-1':'grid-cols-1 lg:grid-cols-[minmax(340px,1.15fr)_minmax(0,1fr)]'}`}>
           {!readOnly&&<div ref={formRef} className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto"><TripReceiptForm
             editing={!!editingId} onCancelEdit={cancelEdit} dirty={hasUnsavedReceipt}
             locked={readOnly||saving||submitting}
@@ -219,6 +213,16 @@ export function TripDetailPanel(props: {
             }}
             onAdd={add}
           /></div>}
+
+            <section aria-label="Saved trip receipts" className="min-w-0 rounded-xl bg-white shadow-sm">
+          <TripReceiptsTable
+            loading={loading}
+            readiness={readiness} checkError={checkError} onRefresh={()=>void load()}
+            editable={!readOnly&&!saving&&!submitting} onEdit={editExpense}
+            rows={rows}
+            reportingCurrency={workspace?.base_currency||''}
+          />
+            </section>
 
           </div>
           <details id="trip-allowances" className="rounded-xl border bg-white p-4 sm:p-5">
