@@ -75,7 +75,7 @@ begin
  recovery:=least(round(tax*fx*(1-private_pct/100)*recovery_pct/100,2),greatest(0,round(gross*fx,2)-private_amount));
  expense:=round(gross*fx,2)-private_amount-recovery;
  deductible:=round(expense*deduct_pct/100,2);
- if deductible>0 then n:=n+1;insert into transaction_lines(workspace_id,transaction_id,line_no,account_id,amount,net_amount,vat_amount,vat_code_id,memo) values(r.workspace_id,t,n,a,deductible,round((gross-tax)*fx*(1-private_pct/100),2),recovery,vcode,coalesce(l->>'description',r.description));end if;
+ if deductible>0 then n:=n+1;insert into transaction_lines(workspace_id,transaction_id,line_no,account_id,amount,net_amount,vat_amount,vat_code_id,memo) values(r.workspace_id,t,n,a,deductible,round((gross-tax)*fx*(1-private_pct/100),2),recovery,vcode,coalesce(nullif(trim(l->>'description'),''),r.description));end if;
  if expense-deductible>0 then
  if not exists(select 1 from accounts where id=nondeduct_a and workspace_id=r.workspace_id and is_active and type='expense') then raise exception 'Select non-deductible expense account';end if;
  n:=n+1;insert into transaction_lines(workspace_id,transaction_id,line_no,account_id,amount,memo)values(r.workspace_id,t,n,nondeduct_a,expense-deductible,'Non-deductible business expense');end if;
