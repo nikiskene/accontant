@@ -4,7 +4,7 @@ export interface Allocation {
  private_percent: number; deductible_percent: number; vat_recovery_percent: number;
 }
 export interface Booking {
- cost_center_id?:string|null; receipt_private_percent?:number|null; lines: Allocation[]; counter_account_id: string; vat_account_id: string; private_account_id: string;
+ non_cash_reviewed?:boolean; payment_review_reason?:string; cost_center_id?:string|null; receipt_private_percent?:number|null; lines: Allocation[]; counter_account_id: string; vat_account_id: string; private_account_id: string;
  nondeductible_account_id: string; fx_rate: number; tax_reason: string; duplicate_override_reason: string;
 }
 export interface Receipt {
@@ -62,3 +62,5 @@ export function inheritAllocationPurpose(booking:Booking,purpose:string):Booking
 
 export const isUnusedRestaurantLine=(line:Allocation)=>!!line.restaurant_part&&line.gross===0&&line.tax===0;
 export const bookingForPosting=(booking:Booking):Booking=>({...booking,lines:booking.lines.filter(line=>!isUnusedRestaurantLine(line))});
+
+export function requiresNonCashReview(receipt:Receipt|null){const payment=receipt?.extraction?.payment as {method?:string;review_required?:boolean}|undefined;return !!payment&&(payment.review_required===true||['miles','points','mixed'].includes(payment.method||''));}

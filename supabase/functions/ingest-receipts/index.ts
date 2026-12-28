@@ -1,7 +1,7 @@
 import {cleanupReceiptFiles} from '../_shared/receipt-file-cleanup.ts';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {extractText} from 'npm:unpdf@1.8.1';
-import {Alias,Header,resolveEntity,attachmentKind,safeFilename,plainText,parseText,criticalComplete,documentInstructions,receiptSignature,bestLearningRule,normalizeSupplierName} from './core.ts';
+import {Alias,Header,resolveEntity,attachmentKind,safeFilename,plainText,parseText,criticalComplete,documentInstructions,receiptSignature,bestLearningRule,normalizeSupplierName,corroboratedReceiptDate,validatedVatLines,rewardPaymentEvidence,ReceiptVatLine} from './core.ts';
 import {decodeReceiptQr} from './qr.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-receipt-job-key'};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -13,7 +13,9 @@ interface GraphMessage{id:string;internetMessageId?:string;subject?:string;recei
 interface Attachment{id:string;name:string;contentType:string;size:number;isInline:boolean;'@odata.type':string}
 interface Mailbox{id:string;mailbox:string;provider:string;enabled:boolean;ai_enabled:boolean;start_at:string;delta_url:string|null}
 interface IngestionSummary{mailbox:string;emails_seen:number;candidates:number;by_status:Record<string,number>;failure_reasons:Record<string,number>;ai_extractions:number}
-const schema={type:'object',additionalProperties:false,required:['vendor','document_date','currency','gross_amount','invoice_number','description'],properties:{vendor:{type:['string','null']},document_date:{type:['string','null']},currency:{type:['string','null']},gross_amount:{type:['number','null']},invoice_number:{type:['string','null']},description:{type:'string'}}};
+type PaymentEvidence={method:'cash_or_card'|'miles'|'points'|'mixed'|'unknown';evidence:string|null};
+const schema={type:'object',additionalProperties:false,required:['vendor','document_date','currency','gross_amount','invoice_number','description','vat_lines','payment'],properties:{vendor:{type:['string','null']},document_date:{type:['string','null']},currency:{type:['string','null']},gross_amount:{type:['number','null']},invoice_number:{type:['string','null']},description:{type:'string'},vat_lines:{type:'array',items:{type:'object',additionalProperties:false,required:['gross','vat_amount','vat_rate','evidence'],properties:{gross:{type:'number'},vat_amount:{type:'number'},vat_rate:{type:['number','null']},evidence:{type:'string'}}}},payment:{type:'object',additionalProperties:false,required:['method','evidence'],properties:{method:{type:'string',enum:['cash_or_card','miles','points','mixed','unknown']},evidence:{type:['string','null']}}}}};
+
 async function request(url:string,token:string){
  if(!url.startsWith('https://graph.microsoft.com/v1.0/'))throw new Error('Unexpected Graph URL');
  const res=await fetch(url,{headers:{Authorization:`Bearer ${token}`,Prefer:'IdType="ImmutableId", outlook.body-content-type="text", odata.maxpagesize=20'},signal:AbortSignal.timeout(25000)});
@@ -41,7 +43,7 @@ async function aiExtract(id:string,text:string,bytes:Uint8Array|null,mime:string
  check(await db.from('receipt_ai_usage').insert({receipt_id:id,task:includeVisual&&mime==='application/pdf'?'pdf_vision_extraction':text.trim()?'structured_extraction':'vision_extraction',model,input_tokens:data.usage?.input_tokens,output_tokens:data.usage?.output_tokens}));
  const output=data.output?.flatMap((o:{content?:{type:string;text?:string}[]})=>o.content||[]).find((o:{type:string})=>o.type==='output_text')?.text;
  if(!output)throw new Error('AI returned no extraction');
- const result=JSON.parse(output) as ReturnType<typeof parseText>;
+ const result=JSON.parse(output) as ReturnType<typeof parseText>&{vat_lines:ReceiptVatLine[];payment:PaymentEvidence};
  if(result.gross_amount!==null&&(!Number.isFinite(result.gross_amount)||result.gross_amount<=0))result.gross_amount=null;
  if(result.document_date&&!/^\d{4}-\d{2}-\d{2}$/.test(result.document_date))result.document_date=null;
  if(result.currency&&!/^[A-Z]{3}$/.test(result.currency))result.currency=null;
@@ -61,12 +63,18 @@ async function extractCandidate(id:string,box:Mailbox){
  if(r.mime_type==='text/plain'&&bytes)text=new TextDecoder().decode(bytes);
  else if(r.mime_type==='application/pdf'&&bytes){try{const pdf=await extractText(bytes,{mergePages:true});text=pdf.text;}catch{await event(id,'pdf_text_extraction_unavailable');}}
  const qrEvidence=await decodeReceiptQr(bytes,r.mime_type);
+ const documentText=text.replace(/\u0000/g,'');
  const extractionText=qrEvidence?`${text}\n\nQR evidence (untrusted; use only to corroborate visible invoice data): ${JSON.stringify(qrEvidence)}`:text;
  text=text.replace(/\u0000/g,'');
- let parsed=parseText(text);let method=r.mime_type==='application/pdf'?'pdf_text':'text_rules';
+ let parsed=parseText(text);let vatLines:ReceiptVatLine[]=[];let payment:PaymentEvidence={method:'unknown',evidence:null};let method=r.mime_type==='application/pdf'?'pdf_text':'text_rules';
  if(qrEvidence)await event(id,'qr_decoded',{has_uae_vat_fields:!!qrEvidence.uae_vat});
- if(box.ai_enabled){const visualFallback=!text.trim();await event(id,'ai_extraction_requested',{visual_fallback:visualFallback,mime_type:r.mime_type});parsed=await aiExtract(id,extractionText,bytes,r.mime_type,visualFallback);method=visualFallback&&r.mime_type==='application/pdf'?'pdf_vision':text?'ai_structured_text':'vision';}
- const reasons=['Confirm booking accounts, private use and tax treatment'];
+ if(box.ai_enabled){const visualFallback=!text.trim();await event(id,'ai_extraction_requested',{visual_fallback:visualFallback,mime_type:r.mime_type});const extracted=await aiExtract(id,`${extractionText}\n\nOriginal email context (corroborating evidence; forwarding timestamps are not receipt dates):\n${source?.body_text?.slice(0,10000)||''}`,bytes,r.mime_type,visualFallback);const {vat_lines,payment:paymentDetails,...fields}=extracted;parsed=fields;vatLines=validatedVatLines(vat_lines,parsed.gross_amount);payment=paymentDetails;method=visualFallback&&r.mime_type==='application/pdf'?'pdf_vision':text?'ai_structured_text':'vision';}
+ parsed.document_date=corroboratedReceiptDate(parsed.document_date,documentText,source?.body_text||'');
+ const rewardEvidence=rewardPaymentEvidence(`${documentText}\n${source?.body_text||''}`);
+ if(rewardEvidence&&!['miles','points','mixed'].includes(payment.method))payment={method:/miles|meilen/i.test(rewardEvidence)?'miles':'points',evidence:rewardEvidence};
+ const nonCash=['miles','points','mixed'].includes(payment.method);
+
+ const reasons=['Confirm booking accounts, private use and tax treatment'];if(nonCash)reasons.push('Paid using miles/points: non-cash settlement must be reviewed; the printed currency value is not proof of a cash payment.');if(vatLines.length)reasons.push('VAT amounts extracted from the receipt; confirm VAT classification and recovery eligibility.');
  if(!r.workspace_id)reasons.push('Receiving alias unknown or conflicting');
  if(!criticalComplete(parsed))reasons.push('Critical invoice fields missing or uncertain');
  let duplicate_status='none',duplicate_of=null;
@@ -76,7 +84,8 @@ async function extractCandidate(id:string,box:Mailbox){
  let account_id='';if(r.workspace_id&&parsed.vendor){const rule=check(await db.from('receipt_vendor_rules').select('account_id').eq('workspace_id',r.workspace_id).eq('vendor_normalized',parsed.vendor.toLowerCase().trim()).eq('enabled',true).maybeSingle());account_id=rule?.account_id||'';}
  let supplier_id:string|null=null;
  if(r.workspace_id&&parsed.vendor){const suppliers=check(await db.from('counterparties').select('id,name,company_name,alias').eq('workspace_id',r.workspace_id).or('kind.eq.vendor,kind.eq.both').limit(200));const target=normalizeSupplierName(parsed.vendor);const match=suppliers.find(s=>[s.company_name,s.name,s.alias].some(value=>normalizeSupplierName(value)===target));supplier_id=match?.id||null;}
- let booking={lines:[{account_id,vat_code_id:'',gross:parsed.gross_amount||0,tax:0,tax_rate:0,description:parsed.description,private_percent:0,deductible_percent:100,vat_recovery_percent:0}]};
+ const allocations=vatLines.length?vatLines:[{gross:parsed.gross_amount||0,vat_amount:0,vat_rate:0,evidence:''}];
+ let booking={lines:allocations.map(line=>({account_id,vat_code_id:'',gross:line.gross,tax:line.vat_amount,tax_rate:line.vat_rate||0,description:parsed.description,private_percent:0,deductible_percent:100,vat_recovery_percent:0}))};
  let learned:null|{score:number;rule:{vendor_template:string|null;description_template:string;booking_template:typeof booking}}=null;
  if(r.workspace_id&&signature){const rules=check(await db.from('receipt_learning_rules').select('source_signature,similarity_threshold,vendor_template,description_template,booking_template').eq('workspace_id',r.workspace_id).eq('enabled',true).order('last_confirmed',{ascending:false}).limit(50));learned=bestLearningRule(signature,rules) as typeof learned;}
  // Similar-looking documents may suggest a category, never amounts, VAT or business facts.
@@ -85,7 +94,7 @@ async function extractCandidate(id:string,box:Mailbox){
    if(suggested){booking.lines[0].account_id=suggested;account_id=suggested;reasons.push('Expense category suggested from a confirmed supplier receipt; confirm the current tax treatment');}
  }
  if(supplier_id)reasons.push('Matched existing supplier record');
- const saved=check(await db.from('receipt_candidates').update({...parsed,source_signature:signature,supplier_id,extraction:{...parsed,...(qrEvidence?{qr_evidence:qrEvidence}:{})},extraction_method:method,confidence:{entity:r.workspace_id?1:0,extraction:criticalComplete(parsed)?.85:.4,category:account_id?1:0,learned_booking:learned?.score||0,supplier:supplier_id?1:0},status:'needs_review',failure_reason:null,duplicate_status,duplicate_of,review_reasons:reasons,booking,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting').select('id'));
+ const saved=check(await db.from('receipt_candidates').update({...parsed,source_signature:signature,supplier_id,extraction:{...parsed,vat_lines:vatLines,payment:{...payment,review_required:nonCash},...(qrEvidence?{qr_evidence:qrEvidence}:{})},extraction_method:method,confidence:{entity:r.workspace_id?1:0,extraction:criticalComplete(parsed)?.85:.4,category:account_id?1:0,learned_booking:learned?.score||0,supplier:supplier_id?1:0},status:'needs_review',failure_reason:null,duplicate_status,duplicate_of,review_reasons:reasons,booking,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting').select('id'));
  if(!saved.length){await event(id,'extraction_discarded_after_manual_edit');return;}
  await event(id,'extraction_completed',{method,duplicate_status});
  }catch(e){const message=errorText(e);check(await db.from('receipt_candidates').update({status:'failed',failure_reason:message,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting'));await event(id,'processing_failed',{reason:message});}
