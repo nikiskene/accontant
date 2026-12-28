@@ -1,4 +1,4 @@
--- SAMLY 2026: run this complete installation file. No assets or financial entries are posted.
+-- SAMLY 2026: complete owner-run installation. No asset or expense journal is posted.
 -- Austrian asset register, annual AfA and controlled posting. Owner-run installation.
 begin;
 alter table public.fixed_assets
@@ -206,7 +206,7 @@ insert into public.at_2026_fields(form,code,label,pdf_field,page) select entry->
 
 create or replace function public.get_at_declaration_2026(p_workspace_id uuid) returns jsonb
 language plpgsql security definer set search_path=public as $$
-declare ledger jsonb;assets jsonb;profile_row public.at_2026_profiles%rowtype;calculated jsonb;line_values jsonb;vat_values jsonb;blockers jsonb:='[]';unreviewed integer;fingerprint_value text;
+declare ledger jsonb;assets jsonb;profile_row public.at_2026_profiles%rowtype;calculated jsonb;line_values jsonb;vat_values jsonb;blockers jsonb:='[]';unreviewed integer;fingerprint_value text;manual_values jsonb;
 begin
  if not coalesce(public.is_workspace_member(p_workspace_id),false) or not exists(select 1 from public.workspaces where id=p_workspace_id and country='AT' and base_currency='EUR') then raise exception 'Authorized Austrian EUR company required';end if;
  select * into profile_row from public.at_2026_profiles where workspace_id=p_workspace_id;
@@ -226,7 +226,8 @@ begin
   from public.fixed_assets fa left join public.fixed_asset_depreciation_schedule ds on ds.asset_id=fa.id and ds.fiscal_year=2026
   where fa.workspace_id=p_workspace_id and fa.acquisition_date<='2026-12-31'
  )source;
- fingerprint_value:=md5(ledger::text||assets::text||jsonb_build_object('profit_method',profile_row.profile->>'profit_method','income_type',profile_row.profile->>'income_type','cash_basis_note',profile_row.profile->>'cash_basis_note')::text);
+ select coalesce(jsonb_agg(jsonb_build_object('form',form,'code',code,'value',value) order by form,code),'[]') into manual_values from public.at_2026_values where workspace_id=p_workspace_id and value is not null;
+ fingerprint_value:=md5(ledger::text||assets::text||manual_values::text||jsonb_build_object('profit_method',profile_row.profile->>'profit_method','income_type',profile_row.profile->>'income_type','cash_basis_note',profile_row.profile->>'cash_basis_note')::text);
  select coalesce(jsonb_agg(jsonb_build_object('form','E1a','code',source.code,'value',source.amount)),'[]') into line_values from(
   select case when entry->>'applied_method'='degressive' and entry->>'account_type'='expense' and entry->>'mapping_code'='9130' then '9134' else entry->>'mapping_code' end code,sum((entry->>'tax_amount')::numeric)amount
   from jsonb_array_elements(ledger) as data(entry)
@@ -318,11 +319,37 @@ grant execute on function public.get_at_declaration_2026(uuid),public.save_at_de
 notify pgrst,'reload schema';
 commit;
 
+-- Owner-run automatic receipt intake, every five minutes. No credential copying required.
+begin;
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+create table if not exists public.receipt_job_auth(id boolean primary key default true check(id),secret text not null);
+alter table public.receipt_job_auth enable row level security;
+revoke all on public.receipt_job_auth from anon,authenticated;
+insert into public.receipt_job_auth(id,secret)values(true,gen_random_uuid()::text||gen_random_uuid()::text)on conflict(id)do nothing;
+create or replace function public.valid_receipt_job_key(p_secret text) returns boolean
+language sql stable security definer set search_path=public as $$
+ select p_secret is not null and length(p_secret)>=64 and exists(select 1 from public.receipt_job_auth where id and secret=p_secret);
+$$;
+revoke all on function public.valid_receipt_job_key(text) from public,anon,authenticated;
+grant execute on function public.valid_receipt_job_key(text) to service_role;
+select cron.schedule('samly-receipt-ingestion','*/5 * * * *',$job$
+ select net.http_post(
+  url:='https://ndktajhxihahgfdcsuij.supabase.co/functions/v1/ingest-receipts',
+  headers:=jsonb_build_object('Content-Type','application/json','x-receipt-job-key',(select secret from public.receipt_job_auth where id)),
+  body:='{}'::jsonb,timeout_milliseconds:=120000
+ );
+$job$);
+notify pgrst,'reload schema';
+commit;
+select jsonb_build_object('scheduled_receipt_sync',exists(select 1 from cron.job where jobname='samly-receipt-ingestion' and active),'job_key_validation',to_regprocedure('public.valid_receipt_job_key(text)')is not null)as verification;
+
 select jsonb_build_object(
  'asset_register',to_regprocedure('public.save_austrian_asset(uuid,jsonb,uuid,integer)') is not null,
  'annual_afa',to_regprocedure('public.post_austrian_afa(uuid,integer,integer)') is not null,
  'afa_corrections',to_regprocedure('public.reverse_austrian_afa(uuid,integer,integer,text)') is not null,
  'declaration_2026',to_regprocedure('public.get_at_declaration_2026(uuid)') is not null,
  'official_field_count',(select count(*) from public.at_2026_fields),
- 'snapshot_exports',to_regprocedure('public.snapshot_at_declaration_2026(uuid,integer,text)') is not null
+ 'snapshot_exports',to_regprocedure('public.snapshot_at_declaration_2026(uuid,integer,text)') is not null,
+ 'scheduled_receipt_sync',exists(select 1 from cron.job where jobname='samly-receipt-ingestion' and active)
 ) as verification;

@@ -1,0 +1,6 @@
+# These functions verify authenticated users / private job keys inside their handlers.
+[functions.ingest-receipts]
+verify_jwt = false
+
+[functions.postmark-receipt-inbound]
+verify_jwt = false
