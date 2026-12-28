@@ -1,0 +1,20 @@
+{
+  "E1": {
+    "source": "https://formulare.bmf.gv.at/service/formulare/inter-Steuern/pdfs/2026/E1.pdf?open=download",
+    "sha256": "313680eee97cdadb2561549e8fb3fc0acc9b2e5626a4a80fa1e2f917b44164c2",
+    "pages": 9,
+    "mapped_numeric_fields": 149
+  },
+  "E1a": {
+    "source": "https://formulare.bmf.gv.at/service/formulare/inter-Steuern/pdfs/2026/E1a.pdf?open=download",
+    "sha256": "fb971c9b82dcf2cab45fe231e883773900ac6550824f1713224a89223039a1ba",
+    "pages": 6,
+    "mapped_numeric_fields": 95
+  },
+  "U1": {
+    "source": "https://formulare.bmf.gv.at/service/formulare/inter-Steuern/pdfs/2026/U1.pdf?open=download",
+    "sha256": "27a6971ae073e0502d9f8dae68c9e79466961b85a55d1801ea701fba2f0224d9",
+    "pages": 3,
+    "mapped_numeric_fields": 51
+  }
+}
