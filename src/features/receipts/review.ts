@@ -1,11 +1,11 @@
-import {allocationAmounts, type Booking} from './model.ts';
+import {receiptAllocationAmounts, type Booking} from './model.ts';
 
 // Follow the existing booking rules; visibility must never change stored choices.
 export function receiptRequirements(booking: Booking, currency: string | null, baseCurrency?: string) {
  let inputVat=false,privateUse=false,nonDeductible=false;
- for(const line of booking.lines) {
+ for(const [index,line] of booking.lines.entries()) {
   try {
-   const amounts=allocationAmounts(line);
+   const amounts=receiptAllocationAmounts(booking)[index];
    inputVat ||= amounts.recoverableVat>0;
    privateUse ||= amounts.privateAmount>0;
    nonDeductible ||= amounts.nonDeductible>0;

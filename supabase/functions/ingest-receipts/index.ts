@@ -1,3 +1,4 @@
+import {cleanupReceiptFiles} from '../_shared/receipt-file-cleanup.ts';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {extractText} from 'npm:unpdf@1.8.1';
 import {Alias,Header,resolveEntity,attachmentKind,safeFilename,plainText,parseText,criticalComplete,documentInstructions,receiptSignature,bestLearningRule,normalizeSupplierName} from './core.ts';
@@ -90,9 +91,10 @@ async function extractCandidate(id:string,box:Mailbox){
  }catch(e){const message=errorText(e);check(await db.from('receipt_candidates').update({status:'failed',failure_reason:message,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting'));await event(id,'processing_failed',{reason:message});}
 }
 async function discover(box:Mailbox,m:GraphMessage,access:string,aliases:Alias[]){
+ if(check(await db.rpc('receipt_source_deleted',{p_mailbox_id:box.id,p_graph_id:m.id,p_source_key:'*'})))return;
  const recipients=[...(m.toRecipients||[]),...(m.ccRecipients||[])].map(r=>r.emailAddress.address);
  const entity=resolveEntity(recipients,m.internetMessageHeaders||[],aliases);
- const email=check(await db.from('receipt_emails').upsert({mailbox_id:box.id,graph_id:m.id,internet_message_id:m.internetMessageId,sender:m.from?.emailAddress.address,subject:m.subject,received_at:m.receivedDateTime,recipients,headers:entity.evidence,body_text:plainText(m.body?.content||'').slice(0,100000)},{onConflict:'mailbox_id,graph_id',ignoreDuplicates:true}));void email;
+ const email=check(await db.from('receipt_emails').upsert({mailbox_id:box.id,graph_id:m.id,internet_message_id:m.internetMessageId,sender:m.from?.emailAddress.address,subject:m.subject,received_at:m.receivedDateTime,recipients,headers:m.internetMessageHeaders||[],body_text:plainText(m.body?.content||'').slice(0,100000)},{onConflict:'mailbox_id,graph_id',ignoreDuplicates:true}));void email;
  const source=check(await db.from('receipt_emails').select('*').eq('mailbox_id',box.id).eq('graph_id',m.id).single());
  if(source.status==='processed')return;
  const root=`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(box.mailbox)}/messages/${encodeURIComponent(m.id)}`;
@@ -101,6 +103,7 @@ async function discover(box:Mailbox,m:GraphMessage,access:string,aliases:Alias[]
  while(next){const page=await(await request(next,access)).json();attachments.push(...page.value);next=page['@odata.nextLink']||null;if(attachments.length>100)throw new Error('Too many attachments; requires manual review');}
  let documents=0;
  for(const a of attachments){
+ if(check(await db.rpc('receipt_source_deleted',{p_mailbox_id:box.id,p_graph_id:m.id,p_source_key:a.id}))){documents++;continue;}
  const kind=attachmentKind(a.name,a.contentType,a.size,a.isInline);
  if(kind==='decorative')continue;
  const existing=check(await db.from('receipt_candidates').select('id,file_path,status').eq('email_id',source.id).eq('source_key',a.id).maybeSingle());
@@ -134,7 +137,7 @@ async function discover(box:Mailbox,m:GraphMessage,access:string,aliases:Alias[]
  check(await db.from('receipt_candidates').update({file_path:path,file_hash:hash,...(duplicates.length?{status:'duplicate',duplicate_status:'confirmed_duplicate',duplicate_of:duplicates[0].id}:{})}).eq('id',id));
  await event(id,duplicates.length?'duplicate_detected':'attachment_discovered');
  }
- if(!documents){const text=plainText(m.body?.content||'');const id=crypto.randomUUID();const source_key='body';const old=check(await db.from('receipt_candidates').select('id').eq('email_id',source.id).eq('source_key',source_key).maybeSingle());if(!old){check(await db.from('receipt_candidates').insert({id,email_id:source.id,source_key,workspace_id:entity.workspace_id,receiving_alias:entity.receiving_alias,entity_evidence:entity,filename:'email-body.txt',mime_type:'text/plain'}));const path=`${id}/original`;check(await db.storage.from('receipt-originals').upload(path,text,{contentType:'text/plain'}));check(await db.from('receipt_candidates').update({file_path:path}).eq('id',id));}}
+ if(!documents&&!check(await db.rpc('receipt_source_deleted',{p_mailbox_id:box.id,p_graph_id:m.id,p_source_key:'body'}))){const text=plainText(m.body?.content||'');const id=crypto.randomUUID();const source_key='body';const old=check(await db.from('receipt_candidates').select('id').eq('email_id',source.id).eq('source_key',source_key).maybeSingle());if(!old){check(await db.from('receipt_candidates').insert({id,email_id:source.id,source_key,workspace_id:entity.workspace_id,receiving_alias:entity.receiving_alias,entity_evidence:entity,filename:'email-body.txt',mime_type:'text/plain'}));const path=`${id}/original`;check(await db.storage.from('receipt-originals').upload(path,text,{contentType:'text/plain'}));check(await db.from('receipt_candidates').update({file_path:path}).eq('id',id));}}
  check(await db.from('receipt_emails').update({status:'processed',error:null,attempts:source.attempts+1}).eq('id',source.id));
 }
 async function summaryFor(box:Mailbox):Promise<IngestionSummary>{
@@ -153,6 +156,7 @@ Deno.serve(async req=>{
  const body=await req.json();
  const auth=createClient(env('SUPABASE_URL'),env('SUPABASE_ANON_KEY'),{global:{headers:{Authorization:req.headers.get('Authorization')||''}}});
  if(!isJob){const{data:{user},error}=await auth.auth.getUser();if(error||!user)return json({error:'Unauthorized'},401);if(!body.mailbox_id)return json({error:'Mailbox required'},400);const allowed=check(await auth.rpc('can_review_receipt_mailbox',{p_id:body.mailbox_id}));if(!allowed)return json({error:'Forbidden'},403);}
+ try{await cleanupReceiptFiles(db);}catch(error){console.error('Receipt file cleanup pending',errorText(error));}
  const query=db.from('receipt_mailboxes').select('*');const boxes:Mailbox[]=check(await(body.mailbox_id?query.eq('id',body.mailbox_id):query.eq('enabled',true)));
  const graphBoxes=boxes.filter(box=>box.provider==='microsoft_graph'); const access=graphBoxes.length?await token():null;
  const summaries:IngestionSummary[]=[];

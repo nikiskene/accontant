@@ -3,11 +3,11 @@ export interface Allocation {
  private_percent: number; deductible_percent: number; vat_recovery_percent: number;
 }
 export interface Booking {
- lines: Allocation[]; counter_account_id: string; vat_account_id: string; private_account_id: string;
+ cost_center_id?:string|null; receipt_private_percent?:number|null; lines: Allocation[]; counter_account_id: string; vat_account_id: string; private_account_id: string;
  nondeductible_account_id: string; fx_rate: number; tax_reason: string; duplicate_override_reason: string;
 }
 export interface Receipt {
- id: string; trip_id?: string|null; trip_expense_category?:string; file_bucket?: string; workspace_id: string|null; supplier_id: string|null; email_id: string|null; receiving_alias: string|null; vendor: string|null;
+ id: string; inbox_date?:string|null; inbox_tab?:string; inbox_date_source?:string; booking_posted?:boolean|null; trip_id?: string|null; trip_expense_category?:string; file_bucket?: string; workspace_id: string|null; supplier_id: string|null; email_id: string|null; receiving_alias: string|null; vendor: string|null;
  invoice_number: string|null; document_date: string|null; due_date: string|null; currency: string|null;
  gross_amount: number|null; description: string; booking: Partial<Booking>; status: string; revision: number;
  filename: string|null; file_path: string|null; duplicate_status: string; review_reasons: string[];
@@ -17,13 +17,33 @@ export const emptyLine = (): Allocation => ({account_id:'',vat_code_id:'',descri
 export function bookingFor(r: Receipt): Booking {
  return {counter_account_id:'',vat_account_id:'',private_account_id:'',nondeductible_account_id:'',fx_rate:0,tax_reason:'',duplicate_override_reason:'',...r.booking,lines:r.booking.lines?.length?r.booking.lines:[{...emptyLine(),gross:Number(r.gross_amount||0)}]};
 }
-export function allocationAmounts(l: Allocation) {
+export function allocationAmounts(l: Allocation, privateAmountOverride?:number) {
  const cents=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
  for(const n of [l.gross,l.tax,l.private_percent,l.deductible_percent,l.vat_recovery_percent]) if(!Number.isFinite(n)) throw new Error('Enter valid numbers');
  if(l.gross<0||l.tax<0||l.tax>l.gross||[l.private_percent,l.deductible_percent,l.vat_recovery_percent].some(n=>n<0||n>100))throw new Error('Invalid allocation');
- const privateAmount=cents(l.gross*l.private_percent/100);
- const recoverableVat=cents(l.tax*(1-l.private_percent/100)*l.vat_recovery_percent/100);
+ const privateAmount=privateAmountOverride===undefined?cents(l.gross*l.private_percent/100):privateAmountOverride;
+ if(!Number.isFinite(privateAmount)||privateAmount<0||privateAmount>l.gross)throw new Error('Invalid private share');
+ const recoverableVat=Math.min(cents(l.tax*(1-l.private_percent/100)*l.vat_recovery_percent/100),cents(l.gross-privateAmount));
  const businessExpense=cents(l.gross-privateAmount-recoverableVat);
  const deductible=cents(businessExpense*l.deductible_percent/100);
  return {privateAmount,recoverableVat,businessExpense,deductible,nonDeductible:cents(businessExpense-deductible)};
+}
+
+export const moneyCents=(value:number)=>Math.round((value+Number.EPSILON)*100);
+export function splitMatchesTotal(lines:Allocation[],gross:number){return Number.isFinite(gross)&&gross>0&&moneyCents(gross)===lines.reduce((sum,line)=>sum+moneyCents(line.gross),0);}
+// Largest remainders preserve the receipt-wide private share exactly to the cent.
+export function receiptPrivateAmounts(lines:Allocation[],percent:number){
+ if(!Number.isFinite(percent)||percent<0||percent>100||Math.abs(percent*100-Math.round(percent*100))>1e-8)throw new Error('Privatanteil must be between 0 and 100, with up to two decimals');
+ const bp=BigInt(Math.round(percent*100)),denom=10000n;
+ const values=lines.map((line,index)=>{if(!Number.isFinite(line.gross)||line.gross<0)throw new Error('Invalid subamount');const cents=BigInt(moneyCents(line.gross)),raw=cents*bp;return {index,cents,whole:raw/denom,remainder:raw%denom};});
+ const target=(values.reduce((sum,item)=>sum+item.cents,0n)*bp+5000n)/denom;
+ let remaining=target-values.reduce((sum,item)=>sum+item.whole,0n);
+ const ranked=[...values].sort((a,b)=>a.remainder===b.remainder?a.index-b.index:a.remainder>b.remainder?-1:1);
+ for(const item of ranked){if(remaining<=0n)break;item.whole++;remaining--;}
+ return values.map(item=>Number(item.whole)/100);
+}
+export function receiptAllocationAmounts(booking:Booking){
+ const percent=booking.receipt_private_percent;
+ const shares=percent==null?null:receiptPrivateAmounts(booking.lines,percent);
+ return booking.lines.map((line,index)=>allocationAmounts(percent==null?line:{...line,private_percent:percent},shares?.[index]));
 }
