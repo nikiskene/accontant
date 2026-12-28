@@ -84,7 +84,7 @@ export function TripReceiptForm(props: {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3 mt-3"><Select label="Expense account" value={accountId} disabled={locked} onChange={e=>onAccountChange(e.target.value)}><option value="">Choose account</option>{accounts.filter(a=>['expense','cogs','asset'].includes(a.type)).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select><Select label="VAT classification" value={vatCodeId} disabled={locked} onChange={e=>onVatCodeChange(e.target.value)}><option value="">Choose classification</option>{codes.filter(code=>code.applies_to!=='sales').map(code=><option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}</Select></div>
-      {onCategoryChange&&<Select label="Expense category" value={category || 'other'} disabled={locked} onChange={e=>onCategoryChange(e.target.value)}><option value="other">Other / transport</option><option value="accommodation">Hotel / accommodation</option><option value="meals">Meals</option><option value="incidentals">Incidentals</option></Select>}
+      {onCategoryChange&&<Select label="Expense category" value={category || 'other'} disabled={locked} onChange={e=>onCategoryChange(e.target.value)}><option value="other">Other business costs</option><option value="accommodation">Hotel / accommodation</option><option value="meals">Meals</option><option value="incidentals">Incidentals</option></Select>}
       <div className="mt-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
         <div className="text-xs text-gray-600">
           Converted to {reportingCurrency} using the expense-date exchange rate. For private shares or restricted VAT, book through the receipt inbox and select this trip.
