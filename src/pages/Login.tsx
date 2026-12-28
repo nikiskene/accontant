@@ -43,7 +43,7 @@ export function Login() {
             label="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ns@iacy.com"
+            placeholder="you@example.com"
             required
           />
 

@@ -35,7 +35,7 @@ async function aiExtract(id:string,text:string,bytes:Uint8Array|null,mime:string
    content.push({type:'input_file',filename:'receipt.pdf',file_data:`data:application/pdf;base64,${base64(bytes)}`,detail:'high'});
   }else throw new Error('This document format requires OCR or manual entry; original preserved');
  }
- const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env('OPENAI_API_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions:documentInstructions,input:[{role:'user',content}],max_output_tokens:1200,text:{format:{type:'json_schema',name:'receipt',strict:true,schema}}}),signal:AbortSignal.timeout(45000)});
+ const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env('OPENAI_API_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions:documentInstructions,input:[{role:'user',content}],max_output_tokens:3000,text:{format:{type:'json_schema',name:'receipt',strict:true,schema}}}),signal:AbortSignal.timeout(45000)});
  if(!res.ok)throw new Error(`AI extraction failed (${res.status})`);
  const data=await res.json();
  check(await db.from('receipt_ai_usage').insert({receipt_id:id,task:includeVisual&&mime==='application/pdf'?'pdf_vision_extraction':text.trim()?'structured_extraction':'vision_extraction',model,input_tokens:data.usage?.input_tokens,output_tokens:data.usage?.output_tokens}));
@@ -65,7 +65,7 @@ async function extractCandidate(id:string,box:Mailbox){
  text=text.replace(/\u0000/g,'');
  let parsed=parseText(text);let method=r.mime_type==='application/pdf'?'pdf_text':'text_rules';
  if(qrEvidence)await event(id,'qr_decoded',{has_uae_vat_fields:!!qrEvidence.uae_vat});
- if(!criticalComplete(parsed)&&box.ai_enabled){const visualFallback=!text.trim();await event(id,'ai_extraction_requested',{visual_fallback:visualFallback,mime_type:r.mime_type});parsed=await aiExtract(id,extractionText,bytes,r.mime_type,visualFallback);method=visualFallback&&r.mime_type==='application/pdf'?'pdf_vision':text?'ai_structured_text':'vision';}
+ if(box.ai_enabled){const visualFallback=!text.trim();await event(id,'ai_extraction_requested',{visual_fallback:visualFallback,mime_type:r.mime_type});parsed=await aiExtract(id,extractionText,bytes,r.mime_type,visualFallback);method=visualFallback&&r.mime_type==='application/pdf'?'pdf_vision':text?'ai_structured_text':'vision';}
  const reasons=['Confirm booking accounts, private use and tax treatment'];
  if(!r.workspace_id)reasons.push('Receiving alias unknown or conflicting');
  if(!criticalComplete(parsed))reasons.push('Critical invoice fields missing or uncertain');
@@ -167,15 +167,16 @@ Deno.serve(async req=>{
  if(!isJob){const{data:{user},error}=await auth.auth.getUser();if(error||!user)return json({error:'Unauthorized'},401);if(!body.mailbox_id)return json({error:'Mailbox required'},400);const allowed=check(await auth.rpc('can_review_receipt_mailbox',{p_id:body.mailbox_id}));if(!allowed)return json({error:'Forbidden'},403);}
  try{await cleanupReceiptFiles(db);}catch(error){console.error('Receipt file cleanup pending',errorText(error));}
  const query=db.from('receipt_mailboxes').select('*');const boxes:Mailbox[]=check(await(body.mailbox_id?query.eq('id',body.mailbox_id):query.eq('enabled',true)));
- const graphBoxes=boxes.filter(box=>box.provider==='microsoft_graph'); const access=graphBoxes.length?await token():null;
+ const graphBoxes=boxes.filter(box=>box.provider==='microsoft_graph'); let access:string|null=null;
  if(body.action==='diagnose'){
   const diagnostics=[];
   for(const box of graphBoxes){
+   access=access||await token();
    const root=`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(box.mailbox)}`;
    const page=await(await request(`${root}/messages?$top=20&$orderby=receivedDateTime%20desc&$select=id,subject,receivedDateTime,toRecipients,ccRecipients,parentFolderId`,access!)).json();
    const folders=await(await request(`${root}/mailFolders?$top=100&$select=id,displayName,parentFolderId,totalItemCount`,access!)).json();
    const aliasChecks=[];
-   if(isService){for(const alias of ['eu@iacy.com','iacyeu@iacy.com','fzco@iacy.com']){
+   if(isService){const configuredAliases=check(await db.from('receipt_aliases').select('alias').eq('mailbox_id',box.id));for(const {alias} of configuredAliases){
     const registered=check(await db.from('receipt_aliases').select('alias').eq('mailbox_id',box.id).eq('alias',alias).maybeSingle());if(!registered)continue;
     try{const aliasPage=await(await request(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(alias)}/messages?$top=5&$orderby=receivedDateTime%20desc&$select=subject,receivedDateTime,toRecipients`,access!)).json();aliasChecks.push({alias,messages:aliasPage.value});}catch(error){aliasChecks.push({alias,error:errorText(error)});}
    }}
@@ -194,6 +195,7 @@ Deno.serve(async req=>{
  const lease=check(await db.rpc('claim_receipt_mailbox',{p_id:box.id}));if(!lease)continue;
  try{
  if(box.provider==='microsoft_graph'){
+ access=access||await token();
  const aliases:Alias[]=check(await db.from('receipt_aliases').select('alias,workspace_id').eq('mailbox_id',box.id));
  const root=`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(box.mailbox)}`;
  const url=box.delta_url||`${root}/mailFolders/inbox/messages/delta?$select=id,receivedDateTime&$filter=receivedDateTime%20ge%20${encodeURIComponent(box.start_at)}`;
@@ -205,7 +207,7 @@ Deno.serve(async req=>{
  const retryable=received.length<25?check(await db.from('receipt_candidates').select('id,receipt_emails!inner(mailbox_id)').eq('receipt_emails.mailbox_id',box.id).eq('status','failed').in('failure_reason',['Extraction failed','unsupported Unicode escape sequence \\u0000 cannot be converted to text.']).limit(25-received.length)):[];
  const pending=[...received,...retryable];
  for(const r of pending)await extractCandidate(r.id,box);
- }finally{check(await db.from('receipt_mailboxes').update({lease_until:null}).eq('id',box.id));}
+ }catch(error){const reason=errorText(error);await db.from('receipt_mailboxes').update({last_error:reason}).eq('id',box.id);console.error(JSON.stringify({event:'mailbox_ingestion_failed',mailbox_id:box.id,reason}));}finally{check(await db.from('receipt_mailboxes').update({lease_until:null}).eq('id',box.id));}
  summaries.push(await summaryFor(box));
  }
  return json({ok:true,mailboxes:summaries});
