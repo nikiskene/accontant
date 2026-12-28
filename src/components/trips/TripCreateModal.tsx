@@ -128,6 +128,7 @@ export function TripCreateModal(props: {
         </div>
 
         <div className="p-5 sm:p-6 space-y-4">
+          <p className="rounded-lg bg-blue-50 p-3 text-sm">Company: <strong>{workspace?.legal_name}</strong>. All expenses in this trip belong entirely to this entity. Select a different company before creating the trip if needed.</p>
           <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} />
 
           <Input label="Purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />

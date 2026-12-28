@@ -1,184 +1,57 @@
-// src/utils/tripPdf.ts
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { supabase } from '../lib/supabase';
+import {supabase} from '../lib/supabase';
 
 export type TripExpenseRow = {
-  trip_expense_id: string;
-  expense_date: string;
-  merchant: string | null;
-  description: string | null;
-  gross_amount: string;
-  currency: string;
-  amount_aed: string | null;
-  fx_rate_to_aed: string | null;
-  status: string;
+ trip_expense_id:string; expense_date:string; merchant:string|null; description:string|null;
+ gross_amount:string|number; currency:string; amount_company:string|number|null;
+ reporting_currency:string; status:string; source:string;
 };
-
-export type TripRowLike = {
-  id: string;
-  name: string;
-  status: string;
-  start_date: string;
-  end_date: string;
-};
-
-function formatMoney(n: number, decimals = 2) {
-  return n.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+export type TripRowLike = {id:string;name:string;status:string;start_date:string;end_date:string};
+const money=(n:number)=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+export function tripTotals(rows:TripExpenseRow[]) {
+ const native:Record<string,number>={};let total=0,missing=0;
+ for(const row of rows){native[row.currency]=(native[row.currency]||0)+Number(row.gross_amount);if(row.amount_company==null||!Number.isFinite(Number(row.amount_company)))missing++;else total+=Number(row.amount_company);}
+ return {native,total,missing};
 }
-
-function formatFooterTimestamp() {
-  const d = new Date();
-  const datePart = d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: '2-digit' });
-  const timePart = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  const tz =
-    Intl.DateTimeFormat().resolvedOptions().timeZone ||
-    `GMT${String(-d.getTimezoneOffset() / 60).startsWith('-') ? '' : '+'}${-d.getTimezoneOffset() / 60}`;
-  return `${datePart} ${timePart} ${tz}`;
+export async function loadTripRows(workspaceId:string,tripId:string):Promise<TripExpenseRow[]> {
+ const {data,error}=await supabase.rpc('trip_report_rows',{p_workspace_id:workspaceId,p_trip_id:tripId});
+ if(error)throw error;
+ return ((data||[])as TripExpenseRow[]).sort((a,b)=>a.expense_date.localeCompare(b.expense_date)||a.trip_expense_id.localeCompare(b.trip_expense_id));
 }
-
-export async function downloadTripPdf(params: {
-  workspaceId: string;
-  tripId: string;
-  trip: TripRowLike | null;
-  rows: TripExpenseRow[];
-}) {
-  const { workspaceId, tripId, trip, rows } = params;
-
-  // company info
-  const { data: settings, error: settingsError } = await supabase
-    .from('workspace_settings')
-    .select('company_name, license_number, trn, reporting_currency')
-    .eq('workspace_id', workspaceId)
-    .single();
-  if (settingsError) throw settingsError;
-
-  const company = settings?.company_name ?? '';
-  const license = settings?.license_number ?? '';
-  const trn = settings?.trn ?? '';
-  const reportingCurrency = settings?.reporting_currency ?? 'AED';
-
-  // ensure latest rows if needed
-  const useRows =
-    rows.length > 0
-      ? rows
-      : await (async () => {
-          const { data, error } = await supabase
-            .from('v_trip_expenses_aed')
-            .select('*')
-            .eq('workspace_id', workspaceId)
-            .eq('trip_id', tripId)
-            .order('expense_date', { ascending: true });
-          if (error) throw error;
-          return (data as TripExpenseRow[]) || [];
-        })();
-
-  // totals: prefer DB function if present, else fallback
-  let totalNativeDb: number | null = null;
-  let totalAedDb: number | null = null;
-
-  const totalsRes = await supabase.rpc('trip_report_totals', { p_trip_id: tripId });
-  if (!totalsRes.error && Array.isArray(totalsRes.data) && totalsRes.data[0]) {
-    totalNativeDb = Number(totalsRes.data[0].total_native ?? 0);
-    totalAedDb = Number(totalsRes.data[0].total_aed ?? 0);
-  }
-
-  const tNative = totalNativeDb ?? useRows.reduce((s, r) => s + Number(r.gross_amount || 0), 0);
-  const tAed = totalAedDb ?? useRows.reduce((s, r) => s + Number(r.amount_aed || 0), 0);
-
-  const singleCurrency = (() => {
-    const set = new Set(useRows.map((r) => r.currency).filter(Boolean));
-    if (set.size === 1) return Array.from(set)[0];
-    if (set.size === 0) return reportingCurrency;
-    return 'MIXED';
-  })();
-
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
-  const left = 18;
-  const right = pageW - 18;
-
-  // Header
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(0);
-
-  const topY = 16;
-  doc.setFontSize(11);
-  if (company) doc.text(company, left, topY);
-
-  const credsParts: string[] = [];
-  if (license) credsParts.push(`License ${license}`);
-  if (trn) credsParts.push(`TRN ${trn}`);
-  if (credsParts.length) {
-    doc.setFontSize(9);
-    doc.setTextColor(60);
-    doc.text(credsParts.join('  |  '), right, topY, { align: 'right' });
-    doc.setTextColor(0);
-  }
-
-  doc.setFontSize(16);
-  doc.text('Travel Expenses Report', left, 26);
-
-  doc.setFontSize(10);
-  doc.setTextColor(60);
-
-  const tripName = trip?.name ?? 'Trip';
-  const d1 = trip?.start_date ? new Date(trip.start_date).toLocaleDateString() : '-';
-  const d2 = trip?.end_date ? new Date(trip.end_date).toLocaleDateString() : '-';
-  doc.text(tripName, left, 32);
-  doc.text(`${d1} - ${d2}`, left, 37);
-
-  // Totals block
-  doc.setTextColor(0);
-  doc.setFontSize(10);
-  const totalsY = 32;
-  doc.text(`Total (${singleCurrency}): ${formatMoney(tNative)}`, right, totalsY, { align: 'right' });
-  doc.text(`Total (AED): ${formatMoney(tAed, 2)}`, right, totalsY + 5, { align: 'right' });
-
-  doc.setLineWidth(0.2);
-  doc.line(left, 42, right, 42);
-
-  const body = useRows.map((r) => {
-    const amt = `${formatMoney(Number(r.gross_amount || 0))} ${r.currency}`;
-    const aed = r.amount_aed ? formatMoney(Number(r.amount_aed), 2) : '-';
-    return [r.expense_date, r.merchant || '-', r.description || '-', amt, aed];
-  });
-
-  autoTable(doc, {
-    startY: 46,
-    theme: 'plain',
-    head: [['Date', 'Partner', 'Description', 'Amount', 'AED']],
-    body,
-    margin: { left, right: pageW - right },
-    styles: {
-      font: 'helvetica',
-      fontSize: 9,
-      textColor: 20,
-      cellPadding: { top: 1.8, right: 1.5, bottom: 1.8, left: 1.5 },
-    },
-    headStyles: { fontStyle: 'normal', textColor: 80 },
-    columnStyles: {
-      0: { halign: 'left', cellWidth: 22 },
-      1: { halign: 'left', cellWidth: 38 },
-      2: { halign: 'left', cellWidth: 66 },
-      3: { halign: 'right', cellWidth: 30 },
-      4: { halign: 'right', cellWidth: 26 },
-    },
-    didDrawPage: () => {
-      const footerY = pageH - 10;
-      doc.setFontSize(8);
-      doc.setTextColor(140);
-      doc.text(`Accrual Basis  ${formatFooterTimestamp()}`, left, footerY);
-
-      const pageCount = doc.getNumberOfPages();
-      const pageNum = doc.getCurrentPageInfo().pageNumber;
-      doc.text(`${pageNum}/${pageCount}`, right, footerY, { align: 'right' });
-
-      doc.setTextColor(0);
-    },
-  });
-
-  const safeName = (tripName || 'Trip').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
-  doc.save(`Travel_Expenses_${safeName}_${tripId}.pdf`);
+export async function downloadTripPdf(params:{workspaceId:string;tripId:string;trip:TripRowLike|null;rows:TripExpenseRow[]}) {
+ const {workspaceId,tripId}=params;
+ // Always reload: a report must not combine cached detail rows with newer database totals.
+ const [{data:company,error:companyError},{data:trip,error:tripError},rows]=await Promise.all([
+  supabase.from('workspaces').select('legal_name,base_currency,vat_trn').eq('id',workspaceId).single(),
+  supabase.from('trips').select('name,purpose,destination,start_date,end_date,status').eq('workspace_id',workspaceId).eq('id',tripId).single(),
+  loadTripRows(workspaceId,tripId),
+ ]);
+ if(companyError)throw companyError;if(tripError)throw tripError;
+ const totals=tripTotals(rows),base=company.base_currency;
+ const doc=new jsPDF({unit:'mm',format:'a4'}),left=18,right=192,width=174;
+ let y=17;
+ const text=(value:string,size=10,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);const lines=doc.splitTextToSize(value,width)as string[];for(const line of lines){if(y+size*.45>276){doc.addPage();y=17;}doc.text(line,left,y);y+=size*.45;}y+=3;};
+ text(company.legal_name,12,true);
+ if(company.vat_trn)text(`Tax number: ${company.vat_trn}`,9);
+ text('Travel expenses report',16,true);
+ text(trip.name,12,true);
+ text(`${trip.start_date} to ${trip.end_date} | ${trip.destination||'Destination not recorded'} | ${trip.status.toUpperCase()}`);
+ text(`Business purpose: ${trip.purpose||'Not recorded'}`);
+ text('Gross receipt totals are shown below. Tax deductions and VAT recovery follow the reviewed accounting entries.',9);
+ text(`Entity: ${company.legal_name} | Reporting currency: ${base} | ${rows.length} expense(s)`);
+ if(trip.status!=='filed')text('DRAFT - review and file this trip before using it as a final expense report.',10,true);
+ text(`Totals in original currencies: ${Object.entries(totals.native).map(([currency,value])=>`${money(value)} ${currency}`).join(' | ')||'No expenses'}`);
+ text(totals.missing?`Company total pending: ${totals.missing} expense(s) need an exchange rate. No complete total is available.`:`Total (${base}): ${money(totals.total)}`,11,true);
+ autoTable(doc,{
+  startY:y+2,margin:{left,right:18,bottom:18},theme:'striped',
+  head:[['Date','Supplier','Description','Original amount',base]],
+  body:rows.map(row=>[row.expense_date,row.merchant||'-',row.description||'-',`${money(Number(row.gross_amount))} ${row.currency}`,row.amount_company==null?'Rate needed':money(Number(row.amount_company))]),
+  styles:{font:'helvetica',fontSize:9,cellPadding:2,overflow:'linebreak'},
+  columnStyles:{0:{cellWidth:22},1:{cellWidth:35},2:{cellWidth:52},3:{cellWidth:34,halign:'right'},4:{cellWidth:31,halign:'right'}},
+ });
+ const pages=doc.getNumberOfPages(),stamp=new Date().toLocaleString();
+ for(let page=1;page<=pages;page++){doc.setPage(page);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);doc.text(`Generated ${stamp}`,left,287);doc.text(`${page}/${pages}`,right,287,{align:'right'});}
+ const name=trip.name.replace(/[^\w-]+/g,'_').slice(0,60)||'Trip';
+ doc.save(`Travel_Expenses_${name}_${trip.start_date}_to_${trip.end_date}.pdf`);
 }

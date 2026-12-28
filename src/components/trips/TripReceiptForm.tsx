@@ -1,12 +1,15 @@
 // src/components/trips/TripReceiptForm.tsx
 import { Button } from '../Button';
 import { Input } from '../Input';
+import type {Account,VatCode} from '../../lib/types';
 import { Select } from '../Select';
 
-const CURRENCIES = ['AED', 'EUR', 'USD', 'HKD', 'RMB', 'CHF', 'GPB'] as const;
+const CURRENCIES = ['AED', 'EUR', 'USD', 'HKD', 'CNY', 'CHF', 'GBP'] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
 export function TripReceiptForm(props: {
+  accounts:Account[]; codes:VatCode[]; accountId:string; vatCodeId:string;
+  onAccountChange:(id:string)=>void; onVatCodeChange:(id:string)=>void; reportingCurrency:string;
   locked: boolean;
   date: string;
   merchant: string;
@@ -19,7 +22,7 @@ export function TripReceiptForm(props: {
   category?:string;
   onCategoryChange?:(value:string)=>void;
 }) {
-  const { locked, date, merchant, amount, currency, desc, onChange, onAdd, saving, category, onCategoryChange } = props;
+  const { accounts,codes,accountId,vatCodeId,onAccountChange,onVatCodeChange,reportingCurrency,locked, date, merchant, amount, currency, desc, onChange, onAdd, saving, category, onCategoryChange } = props;
 
   return (
     <div className="bg-gray-50 rounded-lg p-4">
@@ -79,10 +82,11 @@ export function TripReceiptForm(props: {
         </div>
       </div>
 
+      <div className="grid sm:grid-cols-2 gap-3 mt-3"><Select label="Expense account" value={accountId} disabled={locked} onChange={e=>onAccountChange(e.target.value)}><option value="">Choose account</option>{accounts.filter(a=>['expense','cogs','asset'].includes(a.type)).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select><Select label="VAT classification" value={vatCodeId} disabled={locked} onChange={e=>onVatCodeChange(e.target.value)}><option value="">Choose classification</option>{codes.filter(code=>code.applies_to!=='sales').map(code=><option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}</Select></div>
       {onCategoryChange&&<Select label="Expense category" value={category || 'other'} disabled={locked} onChange={e=>onCategoryChange(e.target.value)}><option value="other">Other / transport</option><option value="accommodation">Hotel / accommodation</option><option value="meals">Meals</option><option value="incidentals">Incidentals</option></Select>}
       <div className="mt-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
         <div className="text-xs text-gray-600">
-          Amount will be converted to AED automatically (based on expense date FX).
+          Converted to {reportingCurrency} using the expense-date exchange rate. For private shares or restricted VAT, book through the receipt inbox and select this trip.
         </div>
 
         <Button onClick={onAdd} disabled={locked || saving}>

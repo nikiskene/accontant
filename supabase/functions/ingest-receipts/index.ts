@@ -50,7 +50,9 @@ async function extractCandidate(id:string,box:Mailbox){
  const r=check(await db.from('receipt_candidates').select('*').eq('id',id).single());
  const retryingKnownFailure=r.status==='failed'&&['Extraction failed','unsupported Unicode escape sequence \\u0000 cannot be converted to text.'].includes(r.failure_reason||'');
  if(r.status!=='received'&&!retryingKnownFailure)return;
- check(await db.from('receipt_candidates').update({status:'extracting',updated_at:new Date().toISOString()}).eq('id',id).eq('status',r.status));
+ if(r.file_bucket==='receipt-quarantine'||(!r.file_path&&r.mime_type!=='text/plain')){check(await db.from('receipt_candidates').update({status:'failed',failure_reason:'Original requires manual entry. Open it in Lost and found.'}).eq('id',id));return;}
+ const claimed=check(await db.from('receipt_candidates').update({status:'extracting',updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status',r.status).select('id'));
+ if(!claimed.length)return;
  try{
  const source=check(await db.from('receipt_emails').select('sender,subject,body_text').eq('id',r.email_id).maybeSingle());
  let bytes:Uint8Array|null=null,text='';
@@ -59,6 +61,7 @@ async function extractCandidate(id:string,box:Mailbox){
  else if(r.mime_type==='application/pdf'&&bytes){try{const pdf=await extractText(bytes,{mergePages:true});text=pdf.text;}catch{await event(id,'pdf_text_extraction_unavailable');}}
  const qrEvidence=await decodeReceiptQr(bytes,r.mime_type);
  const extractionText=qrEvidence?`${text}\n\nQR evidence (untrusted; use only to corroborate visible invoice data): ${JSON.stringify(qrEvidence)}`:text;
+ text=text.replace(/\u0000/g,'');
  let parsed=parseText(text);let method=r.mime_type==='application/pdf'?'pdf_text':'text_rules';
  if(qrEvidence)await event(id,'qr_decoded',{has_uae_vat_fields:!!qrEvidence.uae_vat});
  if(!criticalComplete(parsed)&&box.ai_enabled){const visualFallback=!text.trim();await event(id,'ai_extraction_requested',{visual_fallback:visualFallback,mime_type:r.mime_type});parsed=await aiExtract(id,extractionText,bytes,r.mime_type,visualFallback);method=visualFallback&&r.mime_type==='application/pdf'?'pdf_vision':text?'ai_structured_text':'vision';}
@@ -75,18 +78,16 @@ async function extractCandidate(id:string,box:Mailbox){
  let booking={lines:[{account_id,vat_code_id:'',gross:parsed.gross_amount||0,tax:0,tax_rate:0,description:parsed.description,private_percent:0,deductible_percent:100,vat_recovery_percent:0}]};
  let learned:null|{score:number;rule:{vendor_template:string|null;description_template:string;booking_template:typeof booking}}=null;
  if(r.workspace_id&&signature){const rules=check(await db.from('receipt_learning_rules').select('source_signature,similarity_threshold,vendor_template,description_template,booking_template').eq('workspace_id',r.workspace_id).eq('enabled',true).order('last_confirmed',{ascending:false}).limit(50));learned=bestLearningRule(signature,rules) as typeof learned;}
- if(learned){
-   const template=learned.rule.booking_template;
-   booking={...template,lines:(template.lines||[]).map((line,index)=>({...line,gross:index===0&&parsed.gross_amount!==null?parsed.gross_amount:line.gross,description:line.description||learned!.rule.description_template}))};
-   account_id=booking.lines[0]?.account_id||account_id;
-   if(!parsed.vendor)parsed.vendor=learned.rule.vendor_template;
-   if(!parsed.description)parsed.description=learned.rule.description_template;
-   reasons.push(`Prefilled from a confirmed receipt (${Math.round(learned.score*100)}% similar); review before booking`);
+ // Similar-looking documents may suggest a category, never amounts, VAT or business facts.
+ if(learned&&parsed.vendor&&normalizeSupplierName(parsed.vendor)===normalizeSupplierName(learned.rule.vendor_template)&&booking.lines.length===1){
+   const suggested=learned.rule.booking_template.lines?.[0]?.account_id;
+   if(suggested){booking.lines[0].account_id=suggested;account_id=suggested;reasons.push('Expense category suggested from a confirmed supplier receipt; confirm the current tax treatment');}
  }
  if(supplier_id)reasons.push('Matched existing supplier record');
- check(await db.from('receipt_candidates').update({...parsed,source_signature:signature,supplier_id,extraction:{...parsed,...(qrEvidence?{qr_evidence:qrEvidence}:{})},extraction_method:method,confidence:{entity:r.workspace_id?1:0,extraction:criticalComplete(parsed)?.85:.4,category:account_id?1:0,learned_booking:learned?.score||0,supplier:supplier_id?1:0},status:'needs_review',duplicate_status,duplicate_of,review_reasons:reasons,booking,updated_at:new Date().toISOString()}).eq('id',id));
+ const saved=check(await db.from('receipt_candidates').update({...parsed,source_signature:signature,supplier_id,extraction:{...parsed,...(qrEvidence?{qr_evidence:qrEvidence}:{})},extraction_method:method,confidence:{entity:r.workspace_id?1:0,extraction:criticalComplete(parsed)?.85:.4,category:account_id?1:0,learned_booking:learned?.score||0,supplier:supplier_id?1:0},status:'needs_review',failure_reason:null,duplicate_status,duplicate_of,review_reasons:reasons,booking,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting').select('id'));
+ if(!saved.length){await event(id,'extraction_discarded_after_manual_edit');return;}
  await event(id,'extraction_completed',{method,duplicate_status});
- }catch(e){const message=errorText(e);check(await db.from('receipt_candidates').update({status:'failed',failure_reason:message,updated_at:new Date().toISOString()}).eq('id',id));await event(id,'processing_failed',{reason:message});}
+ }catch(e){const message=errorText(e);check(await db.from('receipt_candidates').update({status:'failed',failure_reason:message,updated_at:new Date().toISOString()}).eq('id',id).eq('revision',r.revision).eq('status','extracting'));await event(id,'processing_failed',{reason:message});}
 }
 async function discover(box:Mailbox,m:GraphMessage,access:string,aliases:Alias[]){
  const recipients=[...(m.toRecipients||[]),...(m.ccRecipients||[])].map(r=>r.emailAddress.address);
@@ -105,7 +106,21 @@ async function discover(box:Mailbox,m:GraphMessage,access:string,aliases:Alias[]
  const existing=check(await db.from('receipt_candidates').select('id,file_path,status').eq('email_id',source.id).eq('source_key',a.id).maybeSingle());
  if(existing?.file_path){documents++;continue;}
  if(kind!=='document'||a['@odata.type']!=='#microsoft.graph.fileAttachment'){
- check(await db.from('receipt_candidates').upsert({email_id:source.id,source_key:a.id,workspace_id:entity.workspace_id,receiving_alias:entity.receiving_alias,entity_evidence:entity,filename:safeFilename(a.name),mime_type:a.contentType,status:'failed',failure_reason:`Attachment ${kind}; original remains in source mailbox`},{onConflict:'email_id,source_key',ignoreDuplicates:true}));continue;
+ documents++;
+ const id=existing?.id||crypto.randomUUID();
+ check(await db.from('receipt_candidates').upsert({id,email_id:source.id,source_key:a.id,workspace_id:entity.workspace_id,receiving_alias:entity.receiving_alias,entity_evidence:entity,filename:safeFilename(a.name),mime_type:a.contentType,status:'failed',failure_reason:`Attachment ${kind}; retrieve the original or source email in Lost and found`},{onConflict:'email_id,source_key',ignoreDuplicates:true}));
+ // Retain unsupported originals privately as downloads. Oversized/attached messages remain linked to the source mailbox.
+ if(a.size<=20*1024*1024&&a['@odata.type']==='#microsoft.graph.fileAttachment'){
+  try{
+   const bytes=new Uint8Array(await(await request(`${root}/attachments/${encodeURIComponent(a.id)}/$value`,access)).arrayBuffer());
+   if(bytes.length>20*1024*1024)throw new Error('Original exceeds 20 MB; retrieve from source email');
+   const path=`${id}/original`;
+   const stored=await db.storage.from('receipt-quarantine').upload(path,bytes,{contentType:'application/octet-stream',upsert:false});
+   if(stored.error&&stored.error.message!=='The resource already exists')throw stored.error;
+   check(await db.from('receipt_candidates').update({file_path:path,file_bucket:'receipt-quarantine'}).eq('id',id));
+  }catch(error){await event(id,'original_retention_failed',{reason:errorText(error)});}
+ }
+ continue;
  }
  documents++;
  const id=existing?.id||crypto.randomUUID();
