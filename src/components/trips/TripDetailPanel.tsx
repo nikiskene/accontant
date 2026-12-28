@@ -155,18 +155,11 @@ export function TripDetailPanel(props: {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50">
-      <button
-        type="button"
-        onClick={leaveTrip}
-        className="absolute inset-0 bg-black/30"
-        aria-label="Close trip details"
-      />
-
-      <div className="absolute inset-x-0 bottom-0 md:inset-y-0 md:right-0 md:left-auto w-full md:w-[760px] bg-white shadow-xl flex flex-col max-h-[92vh] md:max-h-full">
-        <div className="p-4 sm:p-6 border-b flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="trip-details-title">
+      <div className="absolute inset-0 w-full h-full bg-white flex flex-col overflow-hidden">
+        <div className="px-4 py-4 sm:px-6 border-b bg-white shrink-0 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <div className="text-lg font-semibold text-gray-900 truncate">{trip?.name ?? 'Trip'}</div>
+            <div id="trip-details-title" className="text-xl font-semibold text-gray-900 break-words">{trip?.name ?? 'Trip'}</div>
             <div className="text-sm text-gray-600 mt-1">
               {trip?.start_date ? new Date(trip.start_date).toLocaleDateString() : '-'} {' - '}
               {trip?.end_date ? new Date(trip.end_date).toLocaleDateString() : '-'}
@@ -177,9 +170,9 @@ export function TripDetailPanel(props: {
             </div>
           </div>
 
-          <div className="shrink-0 flex flex-col sm:flex-row flex-wrap gap-2 justify-end">
+          <div className="shrink-0 flex flex-wrap items-center gap-2 md:justify-end">
             <Button variant="secondary" onClick={leaveTrip}>
-              Back
+              Back to trips
             </Button>
 
             <Button variant="secondary" onClick={downloadPdf} disabled={downloading||loading||!!loadError}>
@@ -191,13 +184,21 @@ export function TripDetailPanel(props: {
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 overflow-auto space-y-6">
+        <div className="flex-1 min-h-0 overflow-auto bg-gray-50 px-4 py-5 sm:px-6 space-y-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <p className="rounded-lg bg-blue-50 p-3 text-sm">Entire trip allocated to <strong>{workspace?.legal_name}</strong>. Receipts booked in the receipt inbox appear here without being posted twice.</p>
           {!readOnly&&<p className="text-sm text-gray-600">This trip is saved as a draft. Add receipt or Save changes saves each receipt immediately; typing is not autosaved. Close trip locks the saved receipts and final summary.</p>}
           {hasUnsavedReceipt&&<p role="status" className="text-sm text-amber-900">Unsaved receipt details. Save this receipt or discard its changes before leaving or closing the trip.</p>}
           {loadError&&<p role="alert" className="text-red-700">{loadError}</p>}
-          <TripAllowances tripId={tripId} readOnly={readOnly} onUpdated={load}/>
-          {!readOnly&&<div ref={formRef}><TripReceiptForm
+          <div className={`grid items-start gap-5 lg:gap-6 ${readOnly?'grid-cols-1':'grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]'}`}>
+            <section aria-label="Saved trip receipts" className="min-w-0 rounded-xl bg-white shadow-sm">
+          <TripReceiptsTable
+            loading={loading}
+            editable={!readOnly&&!saving&&!submitting} onEdit={editExpense}
+            rows={rows}
+            reportingCurrency={workspace?.base_currency||''}
+          />
+            </section>
+          {!readOnly&&<div ref={formRef} className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto"><TripReceiptForm
             editing={!!editingId} onCancelEdit={cancelEdit} dirty={hasUnsavedReceipt}
             locked={readOnly||saving||submitting}
             accounts={accounts} codes={vatCodes} accountId={accountId} vatCodeId={vatCodeId} onAccountChange={setAccountId} onVatCodeChange={setVatCodeId} reportingCurrency={workspace?.base_currency||''}
@@ -219,12 +220,11 @@ export function TripDetailPanel(props: {
             onAdd={add}
           /></div>}
 
-          <TripReceiptsTable
-            loading={loading}
-            editable={!readOnly&&!saving&&!submitting} onEdit={editExpense}
-            rows={rows}
-            reportingCurrency={workspace?.base_currency||''}
-          />
+          </div>
+          <details id="trip-allowances" className="rounded-xl border bg-white p-4 sm:p-5">
+            <summary className="cursor-pointer font-semibold min-h-11 py-2">Daily and overnight allowances</summary>
+            <div className="pt-4"><TripAllowances tripId={tripId} readOnly={readOnly} onUpdated={load}/></div>
+          </details>
 
           {readOnly && <div className="text-sm text-gray-600">This trip is closed or submitted. Its receipts and expense summary are locked.</div>}
         </div>

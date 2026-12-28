@@ -29,8 +29,8 @@ export function TripReceiptForm(props: {
     <div className="bg-gray-50 rounded-lg p-4">
       <div className="text-sm font-semibold text-gray-900 mb-3">{editing?'Edit receipt':'Add receipt'}</div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="min-w-0">
           <Input
             type="date"
             label="Date"
@@ -40,7 +40,7 @@ export function TripReceiptForm(props: {
           />
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0">
           <Input
             label="Partner"
             value={merchant}
@@ -49,7 +49,7 @@ export function TripReceiptForm(props: {
           />
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="min-w-0">
           <Input
             label="Amount"
             value={amount}
@@ -58,7 +58,7 @@ export function TripReceiptForm(props: {
           />
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="min-w-0">
           <Select
             label="Currency"
             value={currency}
@@ -73,7 +73,7 @@ export function TripReceiptForm(props: {
           </Select>
         </div>
 
-        <div className="sm:col-span-2 lg:col-span-6">
+        <div className="sm:col-span-2 min-w-0">
           <Input
             label="Description"
             value={desc}
