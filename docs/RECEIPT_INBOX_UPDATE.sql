@@ -195,11 +195,11 @@ begin
  nondeduct_a:=nullif(r.booking->>'nondeductible_account_id','')::uuid;
  if not exists(select 1 from accounts where id=contra and workspace_id=r.workspace_id and is_active and type in('asset','liability','equity')) then raise exception 'Select payment, payable or clearing account in this company';end if;
  if jsonb_typeof(r.booking->'lines') is distinct from 'array' or jsonb_array_length(r.booking->'lines')=0 then raise exception 'At least one allocation is required';end if;
- if exists(select 1 from jsonb_array_elements(r.booking->'lines') l where
-  nullif(l->>'gross','') is null or nullif(l->>'tax','') is null or
-  (l->>'gross')::numeric<>round((l->>'gross')::numeric,2) or (l->>'tax')::numeric<>round((l->>'tax')::numeric,2)) then
+ if exists(select 1 from jsonb_array_elements(r.booking->'lines') as allocation(value) where
+  nullif(allocation.value->>'gross','') is null or nullif(allocation.value->>'tax','') is null or
+  (allocation.value->>'gross')::numeric<>round((allocation.value->>'gross')::numeric,2) or (allocation.value->>'tax')::numeric<>round((allocation.value->>'tax')::numeric,2)) then
   raise exception 'Enter subamounts and VAT amounts to the cent';end if;
- if jsonb_array_length(r.booking->'lines')>1 and exists(select 1 from jsonb_array_elements(r.booking->'lines') l where nullif(trim(l->>'description'),'') is null or nullif(l->>'vat_code_id','') is null) then
+ if jsonb_array_length(r.booking->'lines')>1 and exists(select 1 from jsonb_array_elements(r.booking->'lines') as allocation(value) where nullif(trim(allocation.value->>'description'),'') is null or nullif(allocation.value->>'vat_code_id','') is null) then
   raise exception 'Every subamount needs its own description and VAT code';end if;
  global_private:=nullif(r.booking->>'receipt_private_percent','')::numeric;
  if global_private is not null then
