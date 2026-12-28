@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Select } from '../components/Select';
 import { Account, Counterparty, VatCode } from '../lib/types';
-import { Booking, Receipt, bookingFor, emptyLine, receiptAllocationAmounts, splitMatchesTotal, moneyCents } from '../features/receipts/model';
+import { inheritAllocationPurpose, Booking, Receipt, bookingFor, emptyLine, receiptAllocationAmounts, splitMatchesTotal, moneyCents } from '../features/receipts/model';
 
 import {ReceiptPrivateShare} from '../features/receipts/ReceiptPrivateShare';
 import {ReceiptAllocation} from '../features/receipts/ReceiptAllocation';
@@ -35,6 +35,7 @@ export function ReceiptInbox() {
  const bookingVersion=useRef(0);
  const writeBooking=(value:Booking)=>{bookingVersion.current++;setBooking(value);};
  const selection=useRef<string|null>(null),prefillKey=useRef('');
+ useEffect(()=>{if(selected&&(selected.status!=='booked'||editingBooked))setBooking(current=>inheritAllocationPurpose(current,selected.description||''));},[selected?.id,selected?.description,selected?.status,editingBooked,booking.lines]);
  const queryFor=(status=filter)=>{
   let q=supabase.from('receipt_inbox_items').select('*').eq('inbox_tab',tab).order('inbox_date',{ascending:false,nullsFirst:false}).order('id');
   if(status==='active')q=q.not('status','in','(duplicate,ignored)');else if(status==='review')q=q.in('status',['needs_review','received','extracting','failed']);else if(status!=='all')q=q.eq('status',status);

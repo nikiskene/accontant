@@ -7,7 +7,7 @@ import {Select} from '../components/Select';
 import {Modal} from '../components/Modal';
 import {ReceiptAllocation} from '../features/receipts/ReceiptAllocation';
 import {ReceiptPrivateShare} from '../features/receipts/ReceiptPrivateShare';
-import {emptyLine,moneyCents,receiptAllocationAmounts,splitMatchesTotal,type Booking} from '../features/receipts/model';
+import {inheritAllocationPurpose,emptyLine,moneyCents,receiptAllocationAmounts,splitMatchesTotal,type Booking} from '../features/receipts/model';
 import {receiptRequirements} from '../features/receipts/review';
 import type {Counterparty} from '../lib/types';
 const CURRENCIES=['EUR','AED','USD','GBP','CHF','HKD','CNY'];
@@ -26,6 +26,7 @@ export function NewExpense(){
  };
  const [form,setForm]=useState({date:today(),currency:company?.base_currency||'',description:'',gross:'',invoice:'',costCentre:'',trip:'',category:'other'});
  const [booking,setBooking]=useState<Booking>(()=>defaultBooking());
+ useEffect(()=>{setBooking(current=>inheritAllocationPurpose(current,form.description));},[form.description,booking.lines]);
  const [vendorQuery,setVendorQuery]=useState(''),[supplier,setSupplier]=useState(''),[showSuggestions,setShowSuggestions]=useState(false);
  const [showNewVendor,setShowNewVendor]=useState(false),[newVendorName,setNewVendorName]=useState('');
  const [trips,setTrips]=useState<{id:string;name:string}[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(''),[prefill,setPrefill]=useState('');

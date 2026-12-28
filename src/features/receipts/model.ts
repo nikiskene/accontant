@@ -1,4 +1,5 @@
 export interface Allocation {
+ description_inherited?: boolean;
  account_id: string; vat_code_id: string; description: string; gross: number; tax: number; tax_rate: number;
  private_percent: number; deductible_percent: number; vat_recovery_percent: number;
 }
@@ -46,4 +47,15 @@ export function receiptAllocationAmounts(booking:Booking){
  const percent=booking.receipt_private_percent;
  const shares=percent==null?null:receiptPrivateAmounts(booking.lines,percent);
  return booking.lines.map((line,index)=>allocationAmounts(percent==null?line:{...line,private_percent:percent},shares?.[index]));
+}
+
+// Keep copied purposes linked until the user explicitly edits that subamount.
+export function inheritAllocationPurpose(booking:Booking,purpose:string):Booking {
+ let changed=false;
+ const lines=booking.lines.map(line=>{
+  if(line.description_inherited===false || (line.description_inherited!==true && line.description.trim()))return line;
+  if(line.description===purpose && line.description_inherited===true)return line;
+  changed=true;return {...line,description:purpose,description_inherited:true};
+ });
+ return changed?{...booking,lines}:booking;
 }
