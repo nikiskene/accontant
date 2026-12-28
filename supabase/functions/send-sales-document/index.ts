@@ -62,7 +62,7 @@ Deno.serve(async (request) => {
     if (!validEmail(recipient)) throw new Error('Enter a valid recipient email address');
     const cc=parseAddresses(cc_addresses).filter(address=>address!==recipient);
     const bcc=parseAddresses(bcc_addresses).filter(address=>address!==recipient&&!cc.includes(address));
-    if(document.document_type==='invoice'&&!bcc.includes('ns@iacy.com'))bcc.push('ns@iacy.com');
+
     if([...cc,...bcc].some(address=>!validEmail(address)))throw new Error('Enter valid CC and BCC email addresses');
     if(cc.length+bcc.length>25)throw new Error('Use no more than 25 CC and BCC recipients');
     const kind = document.document_type === 'quote' ? 'Cost estimate' : document.document_type === 'credit_note' ? 'Credit note' : 'Invoice';
