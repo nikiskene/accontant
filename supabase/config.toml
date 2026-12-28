@@ -1,0 +1,5 @@
+[functions.samly-apple-subscription]
+verify_jwt = false
+
+[functions.samly-apple-notifications]
+verify_jwt = false
