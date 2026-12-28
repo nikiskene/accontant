@@ -21,7 +21,7 @@ Print the register for the selected year. It distinguishes planned and posted de
 The new Austrian menu entry provides E1a, U1, E1 and an L1k preparation worksheet. The DE/EN switcher persists across visits and applies to these new screens and their menu entries. Existing application screens are not fully translated.
 
 1. Select the profit method and business-income category and enter the taxpayer's tax number and identity.
-2. Review account-to-E1a mappings. Suggestions are not auto-approved; non-deductible accounts require an exclusion reason. Save mappings before reviewing the figures they generate.
+2. Review account-to-E1a mappings. Suggestions are not auto-approved; non-deductible accounts require an exclusion reason. Save mappings and manual adjustments before reviewing the figures they generate. A changed manual amount invalidates prior figure review as well.
 3. Review the proposed Kennzahlen. Rows link back to their ledger evidence. Override amounts with a reason where needed. Blank is distinct from an explicit zero. Bulk review applies only to displayed populated figures.
 4. Review payment timing, private/non-deductible treatment, tax adjustments, opening assets, other income and the applicable supplements. Cash accounting is **not** inferred from the accrual ledger: reconcile settlement/partial/prior-year payments, document the adjustment and enter reviewed tax figures.
 5. Enter the final business profit in E1 320 or 330 after applicable tax adjustments and allowances. Enter the reconciled annual U1 balance in 095. Special VAT cases, allowances and personal claims are not automatically calculated.

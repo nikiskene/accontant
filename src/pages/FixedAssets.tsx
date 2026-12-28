@@ -26,7 +26,7 @@ export function FixedAssets(){
   }else if(currentWorkspace.current===company&&source.error)setMessage(source.error.message);
  };
  useEffect(()=>{setRows([]);setSources([]);setForm(null);setSelected(null);setImportRows(null);setMessage('');void load();},[workspaceId]);
- const update=(key:string,value:any)=>setForm(current=>current?{...current,[key]:value,...(key==='useful_life_years'&&Number(current.remaining_life_years)===Number(current.useful_life_years)?{remaining_life_years:value}:{})}:current);
+ const update=(key:string,value:any)=>setForm(current=>current?{...current,[key]:value,...(key==='useful_life_years'&&Number(current.remaining_life_years)===Number(current.useful_life_years)?{remaining_life_years:value}:{}),...(key==='acquisition_cost'&&(current.opening_value===''||Number(current.opening_value)===Number(current.acquisition_cost))?{opening_value:value}:{})}:current);
  const edit=(asset:Asset)=>{setSelected(asset);setForm({...initial(),...asset,disposed_on:asset.disposed_on||'',source_transaction_line_id:asset.source_transaction_line_id||'',register_confirmed:false});setMessage('');};
  const save=async(event:FormEvent)=>{event.preventDefault();if(!workspaceId||!form)return;setBusy(true);setMessage('');const company=workspaceId;
   const {error}=await supabase.rpc('save_austrian_asset',{p_workspace_id:company,p_data:form,p_id:selected?.id||null,p_revision:selected?.asset_revision??null});

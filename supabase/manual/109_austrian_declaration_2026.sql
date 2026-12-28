@@ -21,7 +21,7 @@ insert into public.at_2026_fields(form,code,label,pdf_field,page) select entry->
 
 create or replace function public.get_at_declaration_2026(p_workspace_id uuid) returns jsonb
 language plpgsql security definer set search_path=public as $$
-declare ledger jsonb;assets jsonb;profile_row public.at_2026_profiles%rowtype;calculated jsonb;line_values jsonb;vat_values jsonb;blockers jsonb:='[]';unreviewed integer;fingerprint_value text;
+declare ledger jsonb;assets jsonb;profile_row public.at_2026_profiles%rowtype;calculated jsonb;line_values jsonb;vat_values jsonb;blockers jsonb:='[]';unreviewed integer;fingerprint_value text;manual_values jsonb;
 begin
  if not coalesce(public.is_workspace_member(p_workspace_id),false) or not exists(select 1 from public.workspaces where id=p_workspace_id and country='AT' and base_currency='EUR') then raise exception 'Authorized Austrian EUR company required';end if;
  select * into profile_row from public.at_2026_profiles where workspace_id=p_workspace_id;
@@ -41,7 +41,8 @@ begin
   from public.fixed_assets fa left join public.fixed_asset_depreciation_schedule ds on ds.asset_id=fa.id and ds.fiscal_year=2026
   where fa.workspace_id=p_workspace_id and fa.acquisition_date<='2026-12-31'
  )source;
- fingerprint_value:=md5(ledger::text||assets::text||jsonb_build_object('profit_method',profile_row.profile->>'profit_method','income_type',profile_row.profile->>'income_type','cash_basis_note',profile_row.profile->>'cash_basis_note')::text);
+ select coalesce(jsonb_agg(jsonb_build_object('form',form,'code',code,'value',value) order by form,code),'[]') into manual_values from public.at_2026_values where workspace_id=p_workspace_id and value is not null;
+ fingerprint_value:=md5(ledger::text||assets::text||manual_values::text||jsonb_build_object('profit_method',profile_row.profile->>'profit_method','income_type',profile_row.profile->>'income_type','cash_basis_note',profile_row.profile->>'cash_basis_note')::text);
  select coalesce(jsonb_agg(jsonb_build_object('form','E1a','code',source.code,'value',source.amount)),'[]') into line_values from(
   select case when entry->>'applied_method'='degressive' and entry->>'account_type'='expense' and entry->>'mapping_code'='9130' then '9134' else entry->>'mapping_code' end code,sum((entry->>'tax_amount')::numeric)amount
   from jsonb_array_elements(ledger) as data(entry)
