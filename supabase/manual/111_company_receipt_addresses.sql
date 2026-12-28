@@ -16,7 +16,7 @@ begin
  if not found then raise exception 'Company not found'; end if;
  select mailbox_id into v_mailbox from public.receipt_company_inboxes where workspace_id=p_workspace;
  if v_mailbox is null then
-  v_address:='receipts-'||replace(p_workspace::text,'-','')||'@samly.cc';
+  v_address:='receipts-'||replace(p_workspace::text,'-','')||'@inbound.samly.cc';
   insert into public.receipt_mailboxes(mailbox,provider,enabled,ai_enabled,auto_book,start_at) values(v_address,'postmark_inbound',true,true,false,now()) returning id into v_mailbox;
   insert into public.receipt_aliases(alias,mailbox_id,workspace_id) values(v_address,v_mailbox,p_workspace);
   insert into public.receipt_company_inboxes values(p_workspace,v_mailbox);
@@ -36,7 +36,7 @@ begin
  v_address:=public.ensure_company_receipt_inbox(p_workspace_id);
  if p_local_part is null then return v_address; end if;
  if v_local !~ '^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$' or v_local in ('admin','api','billing','contact','hello','legal','mail','noreply','privacy','support','team','samly') then raise exception 'Choose 3–32 letters, numbers or hyphens; this address may be reserved'; end if;
- v_address:=v_local||'@samly.cc';
+ v_address:=v_local||'@inbound.samly.cc';
  select mailbox_id into v_mailbox from public.receipt_company_inboxes where workspace_id=p_workspace_id;
  if exists(select 1 from public.receipt_aliases where alias=v_address and (mailbox_id<>v_mailbox or workspace_id<>p_workspace_id)) then raise exception 'That receipt address is already taken'; end if;
  insert into public.receipt_aliases(alias,mailbox_id,workspace_id) values(v_address,v_mailbox,p_workspace_id) on conflict(alias) do nothing;
