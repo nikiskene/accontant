@@ -352,3 +352,14 @@ $job$);
 notify pgrst,'reload schema';
 commit;
 select jsonb_build_object('scheduled_receipt_sync',exists(select 1 from cron.job where jobname='samly-receipt-ingestion' and active),'job_key_validation',to_regprocedure('public.valid_receipt_job_key(text)')is not null)as verification;
+
+-- Final combined installation verification.
+select jsonb_build_object(
+ 'asset_register',to_regprocedure('public.save_austrian_asset(uuid,jsonb,uuid,integer)') is not null,
+ 'annual_afa',to_regprocedure('public.post_austrian_afa(uuid,integer,integer)') is not null,
+ 'afa_corrections',to_regprocedure('public.reverse_austrian_afa(uuid,integer,integer,text)') is not null,
+ 'declaration_2026',to_regprocedure('public.get_at_declaration_2026(uuid)') is not null,
+ 'official_field_count',(select count(*) from public.at_2026_fields),
+ 'snapshot_exports',to_regprocedure('public.snapshot_at_declaration_2026(uuid,integer,text)') is not null,
+ 'scheduled_receipt_sync',exists(select 1 from cron.job where jobname='samly-receipt-ingestion' and active)
+) as verification;
