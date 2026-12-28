@@ -57,6 +57,10 @@ export interface CostCenter {
 }
 
 export interface Counterparty {
+  default_purchase_vat_code_id?: string | null;
+  default_expense_account_id?: string | null;
+  default_private_percent?: number | null;
+  default_payment_account_id?: string | null;
   id: string;
   workspace_id: string;
   name: string;
