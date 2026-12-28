@@ -36,11 +36,11 @@ export async function downloadTripPdf(params:{workspaceId:string;tripId:string;t
  if(company.vat_trn)text(`Tax number: ${company.vat_trn}`,9);
  text('Travel expenses report',16,true);
  text(trip.name,12,true);
- text(`${trip.start_date} to ${trip.end_date} | ${trip.destination||'Destination not recorded'} | ${trip.status.toUpperCase()}`);
+ text(`${trip.start_date} to ${trip.end_date} | ${trip.destination||'Destination not recorded'} | ${trip.status==='filed'?'CLOSED':trip.status==='draft'?'OPEN':'READY TO CLOSE'}`);
  text(`Business purpose: ${trip.purpose||'Not recorded'}`);
  text('Gross receipt totals are shown below. Tax deductions and VAT recovery follow the reviewed accounting entries.',9);
  text(`Entity: ${company.legal_name} | Reporting currency: ${base} | ${rows.length} expense(s)`);
- if(trip.status!=='filed')text('DRAFT - review and file this trip before using it as a final expense report.',10,true);
+ if(trip.status!=='filed')text('DRAFT - close this trip before using it as a final expense report.',10,true);
  text(`Totals in original currencies: ${Object.entries(totals.native).map(([currency,value])=>`${money(value)} ${currency}`).join(' | ')||'No expenses'}`);
  text(totals.missing?`Company total pending: ${totals.missing} expense(s) need an exchange rate. No complete total is available.`:`Total (${base}): ${money(totals.total)}`,11,true);
  autoTable(doc,{
