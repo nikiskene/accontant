@@ -35,7 +35,7 @@ async function aiExtract(id:string,text:string,bytes:Uint8Array|null,mime:string
    content.push({type:'input_file',filename:'receipt.pdf',file_data:`data:application/pdf;base64,${base64(bytes)}`,detail:'high'});
   }else throw new Error('This document format requires OCR or manual entry; original preserved');
  }
- const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env('OPENAI_API_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions:documentInstructions,input:[{role:'user',content}],max_output_tokens:1200,text:{format:{type:'json_schema',name:'receipt',strict:true,schema}}}),signal:AbortSignal.timeout(45000)});
+ const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env('OPENAI_API_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions:documentInstructions,input:[{role:'user',content}],max_output_tokens:3000,text:{format:{type:'json_schema',name:'receipt',strict:true,schema}}}),signal:AbortSignal.timeout(45000)});
  if(!res.ok)throw new Error(`AI extraction failed (${res.status})`);
  const data=await res.json();
  check(await db.from('receipt_ai_usage').insert({receipt_id:id,task:includeVisual&&mime==='application/pdf'?'pdf_vision_extraction':text.trim()?'structured_extraction':'vision_extraction',model,input_tokens:data.usage?.input_tokens,output_tokens:data.usage?.output_tokens}));
