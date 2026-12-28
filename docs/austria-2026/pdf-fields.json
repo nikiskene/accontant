@@ -1,0 +1,3033 @@
+{
+  "E1": [
+    {
+      "name": "param_1207_FID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "faxx1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_OrganizationID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_Formularname",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_Version",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1206_Versionsinfo",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "info1000",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Zahl03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_2",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl07_01",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl07_03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06a",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06b",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox14",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox14",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox14",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Datum13",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox508",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Text17",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_01",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_02",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_05",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_07",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_06_plz",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text17_04",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Text20",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Text20a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Text20b",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl21_01",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl22_3",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Checkbox34_38",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox34_38",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Zahl40",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Checkbox34_38_1_1a",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox34_38_1_1b",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox5_01",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox50_5_1",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox8_01",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox8_02",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox8_03",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl50",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl62",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl76",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl54",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl66",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl80",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl58a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl70a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl84a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl58b",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl70b",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl84b",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Checkbox60",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "Zahl73",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl314KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl324KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl326KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl314KZ_b1",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl324KZ_b1",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl326KZ_b1",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl60",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl74",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl86",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl60a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl74a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl86_01",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl60a_2",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl74a_2",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl86_01_2",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl60aa",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl74aa",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl86_01a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl61",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl75",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl86a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "CheckboxKZ151",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "Zahl151KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "CheckboxKZ151_2",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "CheckboxKZ151_2_a1",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "CheckboxKZ151_2_a2",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "Zahl946KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl947KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl948KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl781KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl783KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl785KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl949KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl950KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl951KZ",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl920KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl921KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl922KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl551KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl552KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl553KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl961KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl962KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl963KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl551KZ_b1",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl552KZ_b1",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl553KZ_b1",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl955KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl956KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl957KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl580KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl581KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl582KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl958KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl959KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl960KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl923KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl924KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl925KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl964KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl965KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl966KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl683KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl584KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl585KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl967KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl968KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl969KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl589KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl590KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl591KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl970KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl971KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl972KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl586KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl587KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl588KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl286KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl287KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl288KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl491KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl492KZ",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl98",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl100",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "hideminus",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl101",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "hideminus",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl102",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "hideminus",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl102_00",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl102_01",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "hideminus",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl102_02",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl25",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_00",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_01",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_01a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_02",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_02a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_03",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Text104_00b",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_04",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_04a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_05",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_06",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_07",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_08",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_09",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_09a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl104_10",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text601a",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text601a_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl601a",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text601b",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text601b_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl601b",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl108",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl123",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl127",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl127_01",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox127_02",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Checkbox127_02",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Zahl127_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl130_01",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl130_01_1",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl131",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl973KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox974KZ",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Zahl974KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox101_00",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Checkbox101_00",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Zahl985KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl572KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl986KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl573KZ",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl986KZ_b2",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox101_01",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl987KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl574KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl987KZ_b2",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl787KZSumme",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl574KZSumme",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl988KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl576KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl989KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl579KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl997KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl578KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl575KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl575KZ_b2",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl975KZ",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl132a",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl132a01",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl132a01_503",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl132a02",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl132a03",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl134b",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zah140_21_4",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_001",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_001x1",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl144",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_001a",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Text148c",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_002",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Checkbox89a_004",
+      "type": "CheckBox",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_004",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_006",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "Checkbox89a_006",
+      "type": "CheckBox",
+      "page": 7
+    },
+    {
+      "name": "Checkbox89a_006x1",
+      "type": "CheckBox",
+      "page": 7
+    },
+    {
+      "name": "Zahl89a_006x1",
+      "type": "Text",
+      "page": 7
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_009",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_009",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_011",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_011",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_011x1",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_011x1",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_012",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_012",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_013a",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_013a",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_013",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_013",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_014",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_014",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_014a",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_015",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_016",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_016",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_016_2",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_016_2",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_016a",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Text149",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl89a_017",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Text89_24",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_24a",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Checkbox89a_24a_01",
+      "type": "CheckBox",
+      "page": 8
+    },
+    {
+      "name": "Zahl151_01",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl151_02",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl151_03",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl151_04",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "Zahl151_05",
+      "type": "Text",
+      "page": 8
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 9
+    },
+    {
+      "name": "Zahl160",
+      "type": "Text",
+      "page": 9
+    },
+    {
+      "name": "Checkbox122",
+      "type": "CheckBox",
+      "page": 9
+    },
+    {
+      "name": "Checkbox179_180",
+      "type": "CheckBox",
+      "page": 9
+    },
+    {
+      "name": "Zahl181",
+      "type": "Text",
+      "page": 9
+    },
+    {
+      "name": "Checkbox179_180_2",
+      "type": "CheckBox",
+      "page": 9
+    },
+    {
+      "name": "Text165",
+      "type": "Text",
+      "page": 9
+    },
+    {
+      "name": "Tagesdatum2",
+      "type": "Text",
+      "page": 9
+    },
+    {
+      "name": "checkText",
+      "type": "Text",
+      "page": 9
+    }
+  ],
+  "E1a": [
+    {
+      "name": "param_1207_Formularname",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "faxx1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_Version",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1206_Versionsinfo",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "info1000",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_FID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_OrganizationID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Zahl03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_2",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl07_01",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl07_03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06a",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06b",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox20_01",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox20_01",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox20_01",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Text22",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text23",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text24",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox25a",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox25a",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox25a",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox27",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox27",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox28",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Text31",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox31",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox25_01",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox25_01",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Datm10x1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Datm10xx",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox36_04",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox36_05",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Checkbox36_05_b",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Checkbox36_05_b_2",
+      "type": "CheckBox",
+      "page": 2
+    },
+    {
+      "name": "Zahl40",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl41",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl42",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl43",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl44",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl45",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl45a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl46",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl48",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl49",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl50",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl51",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl_9134",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl_9135",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl52",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl_9142",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl53",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl53_1",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl_9145",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl53_2",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl53_3",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl54",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl55",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl57",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "ZahlKZ9275",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "ZahlKZ9215",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9216",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9217",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl58",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl58a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_01",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_02",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_03",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_04",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9206",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9207",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9208",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9209",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_04_01",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9279",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_04_02",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9339",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl59_05",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl60",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl62",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl63",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl63a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl63_9249",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl64",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9276",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9277",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9344",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "ZahlKZ9345",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9337",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9349",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9359",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9338",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl65",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9269",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9268",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9273",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "ZahlKZ9274",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl67",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl68",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69_a_5",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69_a_4",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69_a_4_1",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69_a_3",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "hidex",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_01",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_02",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_03",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_04",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_05",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_01a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_02a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_03a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_04a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Zahl69a_05a",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Checkbox127_02",
+      "type": "CheckBox",
+      "page": 4
+    },
+    {
+      "name": "Checkbox127_02",
+      "type": "CheckBox",
+      "page": 4
+    },
+    {
+      "name": "Zahl127_02",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "Checkbox70aa",
+      "type": "CheckBox",
+      "page": 4
+    },
+    {
+      "name": "Zahl69c",
+      "type": "Text",
+      "page": 4
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl69d",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl69d_01",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl69d_02",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl71",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70aa",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "CheckboxGB",
+      "type": "CheckBox",
+      "page": 5
+    },
+    {
+      "name": "Zahl70a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70b",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70c",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Checkbox9020",
+      "type": "CheckBox",
+      "page": 5
+    },
+    {
+      "name": "Zahl72check",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70d",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70e",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl70e1",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl72",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl73",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl74",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl75",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl76",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl77",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl78",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl79",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "ZahlKZ9363",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl80",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_02",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_02a",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Checkbox100_04",
+      "type": "CheckBox",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_02_01",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_06",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Checkbox100_08",
+      "type": "CheckBox",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_09",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Zahl100_10",
+      "type": "Text",
+      "page": 5
+    },
+    {
+      "name": "Checkbox100_11",
+      "type": "CheckBox",
+      "page": 5
+    },
+    {
+      "name": "Text165",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Tagesdatum2",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_01_01",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox200",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Text200_01_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_01_03",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_01_04",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_01_06",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_02_01",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_02_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_02_03",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_02_04",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_02_06",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_03_01",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_03_02",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Text200_03_03",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_03_04",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl200_03_06",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl201",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox202",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Zahl203",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Checkbox203",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Checkbox203",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Checkbox203",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "Checkbox203",
+      "type": "CheckBox",
+      "page": 6
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 6
+    },
+    {
+      "name": "Zahl202",
+      "type": "Text",
+      "page": 6
+    }
+  ],
+  "U1": [
+    {
+      "name": "param_1207_FID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_OrganizationID",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "faxx1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_Formularname",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1207_Version",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "param_1206_Versionsinfo",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hightMaster",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "info1000",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "CheckboxFA",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Zahl03",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_1",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl02_2",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Text06a",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Checkbox10a",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Checkbox10a",
+      "type": "CheckBox",
+      "page": 1
+    },
+    {
+      "name": "Zahl10a",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "yyy",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Datum14",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Datum15",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Datum16",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Datum17",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl23",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl24",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl24a",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl525",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl27",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl28",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "info18",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl29",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl30",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl31",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl525x",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl34",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl35",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl36",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl37",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "Zahl538",
+      "type": "Text",
+      "page": 1
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl39",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl540",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl41a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl542a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl41",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl542",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl43",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl544",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl48",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl549",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl49",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl550",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl51",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl552",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "hiddensumme538",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl60",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl61",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl61a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl61b",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl61c",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl62",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl63",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl564",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl67",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl568",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl67a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl568a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl69",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl570",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl69a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl569a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl71b",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl572b",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "hiddensumme564",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl73",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl74",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl538xx",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl538a",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_01",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_02",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_03",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_05",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "InfoCheck005Text_01",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_06",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "hiddensumme75_xx",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "Zahl75_07",
+      "type": "Text",
+      "page": 2
+    },
+    {
+      "name": "SteuernummerInfo",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl76",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl76_01",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl77",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl78",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl78a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl79",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl79a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "hide_minus",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl79aa",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl80",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl80a",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl84",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl584",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl85",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl595",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl596",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Zahl597",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Checkbox601",
+      "type": "CheckBox",
+      "page": 3
+    },
+    {
+      "name": "Zahl602",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Text100",
+      "type": "Text",
+      "page": 3
+    },
+    {
+      "name": "Tagesdatum2",
+      "type": "Text",
+      "page": 3
+    }
+  ]
+}
