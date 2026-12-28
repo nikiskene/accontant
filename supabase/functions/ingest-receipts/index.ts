@@ -152,13 +152,43 @@ Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});if(req.method!=='POST')return json({error:'Method not allowed'},405);
  let mailboxId:string|null=null;
  try{
- const jobKey=Deno.env.get('RECEIPT_JOB_KEY');const isJob=!!jobKey&&req.headers.get('x-receipt-job-key')===jobKey;
+ const jobKey=Deno.env.get('RECEIPT_JOB_KEY');let isService=req.headers.get('Authorization')===`Bearer ${env('SUPABASE_SERVICE_ROLE_KEY')}`;
+ // A project may retain a valid legacy service JWT alongside a newer sb_secret key.
+ // Let the Auth admin API validate that credential rather than comparing secret formats.
+ if(!isService&&req.headers.get('Authorization')){
+  const adminCheck=await fetch(`${env('SUPABASE_URL')}/auth/v1/admin/users?page=1&per_page=1`,{headers:{Authorization:req.headers.get('Authorization')!,apikey:env('SUPABASE_ANON_KEY')},signal:AbortSignal.timeout(10000)});
+  isService=adminCheck.ok;await adminCheck.body?.cancel();
+ }
+ const suppliedJobKey=req.headers.get('x-receipt-job-key');
+ const databaseJob=suppliedJobKey&&suppliedJobKey.length>=64?await db.rpc('valid_receipt_job_key',{p_secret:suppliedJobKey}):null;
+ const isJob=isService||(!!jobKey&&suppliedJobKey===jobKey)||databaseJob?.data===true;
  const body=await req.json();
  const auth=createClient(env('SUPABASE_URL'),env('SUPABASE_ANON_KEY'),{global:{headers:{Authorization:req.headers.get('Authorization')||''}}});
  if(!isJob){const{data:{user},error}=await auth.auth.getUser();if(error||!user)return json({error:'Unauthorized'},401);if(!body.mailbox_id)return json({error:'Mailbox required'},400);const allowed=check(await auth.rpc('can_review_receipt_mailbox',{p_id:body.mailbox_id}));if(!allowed)return json({error:'Forbidden'},403);}
  try{await cleanupReceiptFiles(db);}catch(error){console.error('Receipt file cleanup pending',errorText(error));}
  const query=db.from('receipt_mailboxes').select('*');const boxes:Mailbox[]=check(await(body.mailbox_id?query.eq('id',body.mailbox_id):query.eq('enabled',true)));
  const graphBoxes=boxes.filter(box=>box.provider==='microsoft_graph'); const access=graphBoxes.length?await token():null;
+ if(body.action==='diagnose'){
+  const diagnostics=[];
+  for(const box of graphBoxes){
+   const root=`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(box.mailbox)}`;
+   const page=await(await request(`${root}/messages?$top=20&$orderby=receivedDateTime%20desc&$select=id,subject,receivedDateTime,toRecipients,ccRecipients,parentFolderId`,access!)).json();
+   const folders=await(await request(`${root}/mailFolders?$top=100&$select=id,displayName,parentFolderId,totalItemCount`,access!)).json();
+   const aliasChecks=[];
+   if(isService){for(const alias of ['eu@iacy.com','iacyeu@iacy.com','fzco@iacy.com']){
+    const registered=check(await db.from('receipt_aliases').select('alias').eq('mailbox_id',box.id).eq('alias',alias).maybeSingle());if(!registered)continue;
+    try{const aliasPage=await(await request(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(alias)}/messages?$top=5&$orderby=receivedDateTime%20desc&$select=subject,receivedDateTime,toRecipients`,access!)).json();aliasChecks.push({alias,messages:aliasPage.value});}catch(error){aliasChecks.push({alias,error:errorText(error)});}
+   }}
+   let rules:unknown=null;let postmark:unknown=null;
+   if(isService){
+    try{rules=await(await request(`${root}/mailFolders/inbox/messageRules`,access!)).json();}catch(error){rules={error:errorText(error)};}
+    const postmarkToken=Deno.env.get('POSTMARK_SERVER_TOKEN');
+    if(postmarkToken){const response=await fetch('https://api.postmarkapp.com/messages/inbound?count=20&offset=0',{headers:{'X-Postmark-Server-Token':postmarkToken,Accept:'application/json'},signal:AbortSignal.timeout(15000)});if(response.ok){const result=await response.json();postmark={TotalCount:result.TotalCount,Messages:result.InboundMessages?.map((message:any)=>({MessageID:message.MessageID,DateReceived:message.DateReceived,From:message.From,To:message.To,Subject:message.Subject,Status:message.Status,OriginalRecipient:message.OriginalRecipient}))};}else postmark={status:response.status};}
+   }
+   diagnostics.push({mailbox:box.mailbox,messages:page.value,folders:folders.value,aliasChecks,rules,postmark});
+  }
+  return json({ok:true,diagnostics});
+ }
  const summaries:IngestionSummary[]=[];
  for(const box of boxes){mailboxId=box.id;
  const lease=check(await db.rpc('claim_receipt_mailbox',{p_id:box.id}));if(!lease)continue;
