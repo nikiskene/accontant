@@ -1,3 +1,6 @@
+import type {Account,VatCode,Counterparty} from '../lib/types';
+import {SupplierDefaultsFields} from '../features/suppliers/SupplierDefaultsFields';
+import {emptySupplierDefaults,supplierDefaults,useSupplierDefaultsReady} from '../features/suppliers/defaults';
 import {BuyerFields} from '../features/einvoicing/BuyerFields';
 import {endpointDefaults} from '../features/einvoicing/defaults';
 import { useEffect, useState, FormEvent } from 'react';
@@ -9,6 +12,14 @@ import { ArrowLeft } from 'lucide-react';
 
 interface CustomerDetailProps {
   customerId: string;
+  embeddedSupplier?: boolean;
+  supplierWorkspaceId?: string;
+  supplierAccounts?: Account[];
+  supplierVatCodes?: VatCode[];
+  initialCompanyName?: string;
+  onSaved?: (supplier:Counterparty)=>void;
+  onCancel?: ()=>void;
+  onSavingChange?: (saving:boolean)=>void;
 }
 
 function normalizeEmail(email: string): { email: string | null; email_lc: string | null } {
@@ -25,20 +36,26 @@ function parseNumberSafe(v: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function CustomerDetail({ customerId }: CustomerDetailProps) {
-  const { workspaceId,workspace } = useApp();
+export function CustomerDetail({ customerId,embeddedSupplier=false,supplierWorkspaceId,supplierAccounts,supplierVatCodes,initialCompanyName='',onSaved,onCancel,onSavingChange }: CustomerDetailProps) {
+  const app = useApp();
+  const workspaceId=supplierWorkspaceId??app.workspaceId;
+  const workspace=app.workspaces.find(item=>item.id===workspaceId);
+  const accounts=supplierAccounts??app.accounts,vatCodes=supplierVatCodes??app.vatCodes;
+  const defaultsState=useSupplierDefaultsReady(workspaceId);
+  const [expenseDefaults,setExpenseDefaults]=useState(emptySupplierDefaults);
+  const [duplicateSupplier,setDuplicateSupplier]=useState<Counterparty|null>(null);
   const [einvoiceProfile,setEinvoiceProfile]=useState<Record<string,string>>({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const isNew = customerId === 'new';
-  const requestedRole=new URLSearchParams(window.location.search).get('role');
+  const requestedRole=embeddedSupplier?'vendor':new URLSearchParams(window.location.search).get('role');
   const returnPage=new URLSearchParams(window.location.search).get('return');
 
   const [formData, setFormData] = useState({
     alias: '',
-    company_name: '',
+    company_name: initialCompanyName,
     street_address: '',
     city: '',
     state: '',
@@ -79,6 +96,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
       }
 
       setEinvoiceProfile(data.einvoice_profile||{});
+      setExpenseDefaults(supplierDefaults(data));
       setFormData({
         alias: data.alias || '',
         company_name: data.company_name || '',
@@ -130,7 +148,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
     const { email } = normalizeEmail(formData.email);
 
     try {
-      setSaving(true);
+      setSaving(true);onSavingChange?.(true);setDuplicateSupplier(null);
 
       // IMPORTANT:
       // - Do NOT write `name` (you removed it from DB).
@@ -138,6 +156,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
       //   If you have a generated column/trigger for email_lc, only send `email`.
       const customerData: any = {
         workspace_id: workspaceId,
+        ...(formData.is_vendor&&defaultsState.ready?expenseDefaults:{}),
         kind: formData.is_customer&&formData.is_vendor?'both':formData.is_vendor?'vendor':'customer',
         alias: formData.alias.trim() || null,
         company_name: formData.company_name.trim(),
@@ -163,29 +182,36 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
       if (isNew) {
         // Do not infer an additional role. If the legal entity already exists,
         // open its editor so the user explicitly chooses Customer/Vendor/Both.
-        let existingQuery = supabase.from('counterparties').select('id,kind').eq('workspace_id',workspaceId).ilike('company_name',formData.company_name.trim()).limit(1);
+        let existingQuery = supabase.from('counterparties').select('*').eq('workspace_id',workspaceId).ilike('company_name',formData.company_name.trim()).limit(1);
         let { data: existing, error: existingError } = await existingQuery.maybeSingle();
         if (existingError) throw existingError;
         if (!existing && email) {
-          const emailResult = await supabase.from('counterparties').select('id,kind').eq('workspace_id',workspaceId).ilike('email',email).limit(1).maybeSingle();
+          const emailResult = await supabase.from('counterparties').select('*').eq('workspace_id',workspaceId).ilike('email',email).limit(1).maybeSingle();
           if (emailResult.error) throw emailResult.error;
           existing = emailResult.data;
         }
         if (existing) {
+          if(embeddedSupplier){
+            if(existing.kind==='vendor'||existing.kind==='both'){setDuplicateSupplier(existing as Counterparty);throw new Error('This supplier already exists. Use the existing supplier below, or adjust the new supplier details.');}
+            throw new Error('This company already exists as a customer. Edit its card and enable Vendor before selecting it as a supplier.');
+          }
           window.history.pushState({},'',`/customers/${existing.id}?return=${returnPage||'customers'}`);window.dispatchEvent(new PopStateEvent('popstate'));return;
         } else {
-          const { data: inserted, error: insertError } = await supabase.from('counterparties').insert(customerData).select('id').single();
+          const { data: inserted, error: insertError } = await supabase.from('counterparties').insert(customerData).select('*').single();
           if (insertError) throw insertError;
           savedId = inserted.id;
+          if(onSaved){onSaved(inserted as Counterparty);return;}
         }
       } else {
-        const { error: updateError } = await supabase
+        const { data:updated,error: updateError } = await supabase
           .from('counterparties')
           .update(customerData)
           .eq('id', customerId)
-          .eq('workspace_id', workspaceId);
+          .eq('workspace_id', workspaceId)
+          .select('*').single();
 
         if (updateError) throw updateError;
+        if(onSaved){onSaved(updated as Counterparty);return;}
       }
 
       setSuccess(true);
@@ -199,11 +225,12 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
       console.error('Error saving customer:', err);
       setError(err.message || 'Failed to save customer');
     } finally {
-      setSaving(false);
+      setSaving(false);onSavingChange?.(false);
     }
   };
 
   const handleBack = () => {
+    if(onCancel){onCancel();return;}
     window.history.pushState({}, '', returnPage==='suppliers'?'/suppliers':'/customers');
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
@@ -214,7 +241,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
 
   return (
     <div className="max-w-3xl">
-      <div className="mb-6">
+      {!embeddedSupplier&&<div className="mb-6">
         <Button variant="ghost" onClick={handleBack} className="mb-4">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Customers
@@ -222,11 +249,11 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
         <h1 className="text-3xl font-bold text-gray-900">
           {isNew ? 'New Counterparty' : 'Edit Counterparty'}
         </h1>
-      </div>
+      </div>}
 
-      <div className="bg-white rounded-lg shadow p-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <fieldset className="rounded-lg border border-gray-200 p-4"><legend className="px-1 text-sm font-medium text-gray-700">Show this entry under</legend><div className="flex flex-wrap gap-6"><label className="flex items-center gap-2"><input type="checkbox" checked={formData.is_customer} onChange={e=>setFormData({...formData,is_customer:e.target.checked})}/>Customer</label><label className="flex items-center gap-2"><input type="checkbox" checked={formData.is_vendor} onChange={e=>setFormData({...formData,is_vendor:e.target.checked})}/>Vendor</label></div></fieldset>
+      <div className={embeddedSupplier?'':'bg-white rounded-lg shadow p-6'}>
+        <form onSubmit={handleSubmit} className="space-y-4"><fieldset disabled={saving} className="space-y-4">
+          {!embeddedSupplier&&<fieldset className="rounded-lg border border-gray-200 p-4"><legend className="px-1 text-sm font-medium text-gray-700">Show this entry under</legend><div className="flex flex-wrap gap-6"><label className="flex items-center gap-2"><input type="checkbox" checked={formData.is_customer} onChange={e=>setFormData({...formData,is_customer:e.target.checked})}/>Customer</label><label className="flex items-center gap-2"><input type="checkbox" checked={formData.is_vendor} onChange={e=>setFormData({...formData,is_vendor:e.target.checked})}/>Vendor</label></div></fieldset>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               label="Alias"
@@ -308,7 +335,9 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
             placeholder="For example: ATU12345678"
           />
 
-          {workspace?.country==='AE'&&<details className="border rounded-lg p-4" open={Object.values(einvoiceProfile).some(Boolean)}><summary className="cursor-pointer font-medium">Electronic invoice details (UAE)</summary><div className="space-y-3 mt-3"><p className="text-sm text-gray-600">Save these once for this customer. New invoices use these details; issued invoice snapshots retain their original identity.</p><BuyerFields vatNumber={formData.vat_trn} buyer={endpointDefaults(einvoiceProfile,formData.country)} onChange={value=>setEinvoiceProfile(value as Record<string,string>)}/></div></details>}
+          {formData.is_customer&&workspace?.country==='AE'&&<details className="border rounded-lg p-4" open={Object.values(einvoiceProfile).some(Boolean)}><summary className="cursor-pointer font-medium">Electronic invoice details (UAE)</summary><div className="space-y-3 mt-3"><p className="text-sm text-gray-600">Save these once for this customer. New invoices use these details; issued invoice snapshots retain their original identity.</p><BuyerFields vatNumber={formData.vat_trn} buyer={endpointDefaults(einvoiceProfile,formData.country)} onChange={value=>setEinvoiceProfile(value as Record<string,string>)}/></div></details>}
+
+          {formData.is_vendor&&<SupplierDefaultsFields value={expenseDefaults} onChange={setExpenseDefaults} accounts={accounts.filter(account=>account.workspace_id===workspaceId)} codes={vatCodes.filter(code=>code.workspace_id===workspaceId)} ready={defaultsState.ready} error={defaultsState.error}/>}
 
           <Input
             label="Open Balance"
@@ -337,6 +366,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
             </div>
           )}
 
+          {duplicateSupplier&&<Button type="button" variant="secondary" onClick={()=>onSaved?.(duplicateSupplier)}>Use existing supplier · {duplicateSupplier.company_name||duplicateSupplier.name}</Button>}
           {success && (
             <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
               Counterparty saved successfully! Redirecting...
@@ -345,13 +375,13 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
 
           <div className="flex flex-wrap gap-3 pt-4">
             <Button type="submit" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Counterparty'}
+              {saving ? 'Saving...' : embeddedSupplier?'Save supplier and return to expense':'Save Counterparty'}
             </Button>
             <Button type="button" variant="secondary" onClick={handleBack} disabled={saving}>
               Cancel
             </Button>
           </div>
-        </form>
+        </fieldset></form>
       </div>
     </div>
   );

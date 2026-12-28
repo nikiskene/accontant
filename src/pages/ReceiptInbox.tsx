@@ -1,3 +1,5 @@
+import {SupplierDialog} from '../features/suppliers/SupplierDialog';
+import {applySupplierDefaults,hasSupplierDefaults} from '../features/suppliers/defaults';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { supabase } from '../lib/supabase';
@@ -21,6 +23,7 @@ export function ReceiptInbox() {
  const [fieldErrors,setFieldErrors]=useState<Record<string,string>>({});
  const [filter,setFilter]=useState('active'),[page,setPage]=useState(0),[tab,setTab]=useState<InboxTab>(()=>workspaces.find(item=>item.id===workspaceId)?.country==='AE'?'fzco':'eu'),[month,setMonth]=useState('auto');
  const [monthCounts,setMonthCounts]=useState<InboxMonthCount[]>([]),[countsLoaded,setCountsLoaded]=useState(false),[editingBooked,setEditingBooked]=useState(false);
+ const [supplierDialogFor,setSupplierDialogFor]=useState<string|null>(null);
  const [sourceLink,setSourceLink]=useState<{url:string;label:string}|null>(null);
  const months=inboxMonths(monthCounts,tab,filter);
  const activeMonth=month==='auto'?(months[0]?.key||'all'):month;
@@ -135,6 +138,16 @@ export function ReceiptInbox() {
  if(selected.status==='booked'){const {error:e}=await supabase.rpc('correct_receipt',{p_id:selected.id,p_revision:selected.revision,p_data:payload,p_reason:reason.trim()||(editingOpenTrip?'Receipt edited while trip is open':'')});if(e)throw e;setNotice(editingOpenTrip?'Receipt changes saved. Previous versions retained.':'Booking corrected. Original and reversal retained.');}
  else{const {data:revision,error:e}=await supabase.rpc('save_receipt',{p_id:selected.id,p_revision:selected.revision,p_data:payload,p_reason:reason});if(e)throw e;setSelected({...selected,booking,revision});if(book){const{error:b}=await supabase.rpc('book_receipt',{p_id:selected.id,p_revision:revision,p_reason:reason});if(b)throw b;}setNotice(book?'Receipt booked. Matching recurring receipts will fill automatically for your review.':'Changes saved.');}if(andNext)await nextReceipt(selected.id);else {selection.current=null;setSelected(null);}void countQueue();};
  const action=async(value:string)=>{if(!selected)return;const {error:e}=await supabase.rpc('receipt_action',{p_id:selected.id,p_revision:selected.revision,p_action:value,p_reason:reason});if(e)throw e;selection.current=null;setSelected(null);void countQueue();};
+ const selectSupplier=(supplier:Counterparty|null)=>{
+  if(!selected||!booking)return;
+  if(supplier&&supplier.workspace_id!==selected.workspace_id)return;
+  setSelected({...selected,supplier_id:supplier?.id||null,vendor:supplier?.company_name||supplier?.name||selected.vendor});
+  if(supplier&&hasSupplierDefaults(supplier)){
+   setPrefillNotice('');
+   writeBooking(applySupplierDefaults(booking,supplier,selected.workspace_id!,accounts,codes,workspaces.find(item=>item.id===selected.workspace_id)?.country));
+   setNotice('Supplier defaults filled. All values remain editable; existing split classifications are preserved.');
+  }
+ };
  const accountSelect=(label:string,key:'counter_account_id'|'vat_account_id'|'private_account_id'|'nondeductible_account_id')=>{const allowed=key==='vat_account_id'?['asset']:key==='nondeductible_account_id'?['expense']:key==='private_account_id'?['asset','liability','equity']:['asset','liability','equity'];return booking&&<Select label={label} error={fieldErrors[key]} value={booking[key]} onChange={e=>{setFieldErrors({});writeBooking({...booking,[key]:e.target.value});}}><option value="">Choose account</option>{accounts.filter(a=>a.workspace_id===selected?.workspace_id&&a.is_active&&allowed.includes(a.type)).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select>;};
  const linkedTrip=trips.find(trip=>trip.id===selected?.trip_id);
  const tripLocked=!!selected?.trip_id&&(!linkedTrip||linkedTrip.status!=='draft');
@@ -183,7 +196,7 @@ export function ReceiptInbox() {
 
  <div className="grid sm:grid-cols-2 gap-4"><Select label="Company" value={selected.workspace_id||''} onChange={e=>{setFieldErrors({});setPrefillNotice('');setSelected({...selected,workspace_id:e.target.value||null,supplier_id:null,trip_id:null});writeBooking({...booking,counter_account_id:'',vat_account_id:'',private_account_id:'',nondeductible_account_id:'',fx_rate:0,receipt_private_percent:null,lines:booking.lines.map(l=>({...l,account_id:'',vat_code_id:'',vat_recovery_percent:0}))});}}><option value="">Choose company</option>{workspaces.map(w=><option key={w.id} value={w.id}>{w.legal_name}</option>)}</Select>
  <Input label="Supplier / merchant" value={selected.vendor||''} onChange={e=>setSelected({...selected,vendor:e.target.value})}/><Input label="Invoice / receipt number (if shown)" value={selected.invoice_number||''} onChange={e=>setSelected({...selected,invoice_number:e.target.value})}/><Input type="date" label="Receipt date" value={selected.document_date||''} onChange={e=>{setSelected({...selected,document_date:e.target.value});writeBooking({...booking,fx_rate:0});}}/><Input label="Currency" value={selected.currency||''} maxLength={3} onChange={e=>{setSelected({...selected,currency:e.target.value.toUpperCase()});writeBooking({...booking,fx_rate:0});}}/><Input label="Receipt total including VAT" type="number" step=".01" value={selected.gross_amount??''} onChange={e=>{const gross=e.target.value===''?null:Number(e.target.value);setFieldErrors({});setSelected({...selected,gross_amount:gross});if(booking.lines.length===1)writeBooking({...booking,lines:[{...booking.lines[0],gross:gross??0}]});}}/></div>
- <details open={!!selected.due_date}><summary className="cursor-pointer text-sm text-blue-700 py-3">Supplier link and due date (optional)</summary><div className="grid sm:grid-cols-2 gap-4"><Select label="Existing supplier" value={selected.supplier_id||''} onChange={e=>{const next=suppliers.find(item=>item.id===e.target.value);setSelected({...selected,supplier_id:e.target.value||null,vendor:next?.company_name||next?.name||selected.vendor});}}><option value="">No linked supplier</option>{suppliers.map(item=><option key={item.id} value={item.id}>{item.company_name||item.name}</option>)}</Select><Input type="date" label="Due date" value={selected.due_date||''} onChange={e=>setSelected({...selected,due_date:e.target.value})}/></div></details>
+ <details open={!!selected.due_date}><summary className="cursor-pointer text-sm text-blue-700 py-3">Supplier link and due date (optional)</summary><div className="grid sm:grid-cols-2 gap-4"><Select label="Existing supplier" value={selected.supplier_id||''} onChange={e=>selectSupplier(suppliers.find(item=>item.id===e.target.value)||null)}><option value="">No linked supplier</option>{suppliers.map(item=><option key={item.id} value={item.id}>{item.company_name||item.name}</option>)}</Select><Button type="button" variant="secondary" disabled={!selected.workspace_id} onClick={()=>setSupplierDialogFor(selected.id)}>New supplier</Button><Input type="date" label="Due date" value={selected.due_date||''} onChange={e=>setSelected({...selected,due_date:e.target.value})}/></div></details>
  {supplier&&<p className="text-sm text-gray-600">Linked supplier: {supplier.company_name||supplier.name}{supplier.vat_trn?` · Tax number: ${supplier.vat_trn}`:''} · <a className="text-blue-700 underline" href={`/customers/${supplier.id}?return=suppliers`}>Open supplier</a></p>}
  {typeof selected.extraction?.tax_number==='string'&&selected.extraction.tax_number&&<p className="text-sm text-gray-600">Supplier tax number: {selected.extraction.tax_number}</p>}
  {qrEvidence&&<p className="text-sm text-gray-600">QR evidence detected. Compare the extracted values with the saved receipt.</p>}
@@ -213,5 +226,6 @@ export function ReceiptInbox() {
  </fieldset></>
  }
  </div>}
+ {selected?.workspace_id&&supplierDialogFor===selected.id&&<SupplierDialog workspaceId={selected.workspace_id||undefined} accounts={accounts.filter(item=>item.workspace_id===selected.workspace_id)} codes={codes.filter(item=>item.workspace_id===selected.workspace_id)} name={selected.vendor||''} onClose={()=>setSupplierDialogFor(null)} onSaved={supplier=>{if(selection.current!==selected.id||supplier.workspace_id!==selected.workspace_id)return;setSuppliers(current=>[...current.filter(item=>item.id!==supplier.id),supplier]);selectSupplier(supplier);setSupplierDialogFor(null);}}/>}
  </div>;
 }
