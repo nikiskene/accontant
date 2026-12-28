@@ -130,6 +130,8 @@ export function Trips() {
     [activeTripId, trips]
   );
 
+  useEffect(()=>{setCreateOpen(false);setDetailOpen(false);setActiveTripId(null);},[workspaceId]);
+
   const handleCreated = (trip: any) => {
     const row: TripRow = {
       id: trip.id,

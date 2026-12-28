@@ -7,7 +7,7 @@ export interface Booking {
  nondeductible_account_id: string; fx_rate: number; tax_reason: string; duplicate_override_reason: string;
 }
 export interface Receipt {
- id: string; workspace_id: string|null; supplier_id: string|null; email_id: string|null; receiving_alias: string|null; vendor: string|null;
+ id: string; trip_id?: string|null; trip_expense_category?:string; file_bucket?: string; workspace_id: string|null; supplier_id: string|null; email_id: string|null; receiving_alias: string|null; vendor: string|null;
  invoice_number: string|null; document_date: string|null; due_date: string|null; currency: string|null;
  gross_amount: number|null; description: string; booking: Partial<Booking>; status: string; revision: number;
  filename: string|null; file_path: string|null; duplicate_status: string; review_reasons: string[];
@@ -15,7 +15,7 @@ export interface Receipt {
 }
 export const emptyLine = (): Allocation => ({account_id:'',vat_code_id:'',description:'',gross:0,tax:0,tax_rate:0,private_percent:0,deductible_percent:100,vat_recovery_percent:0});
 export function bookingFor(r: Receipt): Booking {
- return {counter_account_id:'',vat_account_id:'',private_account_id:'',nondeductible_account_id:'',fx_rate:1,tax_reason:'',duplicate_override_reason:'',...r.booking,lines:r.booking.lines?.length?r.booking.lines:[{...emptyLine(),gross:Number(r.gross_amount||0)}]};
+ return {counter_account_id:'',vat_account_id:'',private_account_id:'',nondeductible_account_id:'',fx_rate:0,tax_reason:'',duplicate_override_reason:'',...r.booking,lines:r.booking.lines?.length?r.booking.lines:[{...emptyLine(),gross:Number(r.gross_amount||0)}]};
 }
 export function allocationAmounts(l: Allocation) {
  const cents=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;

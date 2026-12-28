@@ -1,11 +1,11 @@
 // src/components/trips/TripDetailPanel.tsx
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Button } from '../Button';
 import { useApp } from '../../contexts/AppContext';
 import { TripAllowances } from '../../features/travel/TripAllowances';
 
-import { downloadTripPdf, TripExpenseRow, TripRowLike } from '../../utils/tripPdf';
+import { downloadTripPdf, loadTripRows, TripExpenseRow, TripRowLike } from '../../utils/tripPdf';
 import { TripReceiptForm, type Currency } from './TripReceiptForm';
 import { TripReceiptsTable } from './TripReceiptsTable';
 
@@ -26,9 +26,10 @@ export function TripDetailPanel(props: {
   onClose: () => void;
   onTripUpdated?: (patch: Partial<TripRowLike> & { id: string }) => void;
 }) {
-  const {workspace}=useApp();
+  const {workspace,accounts,vatCodes,workspaceSettings}=useApp();
   const { open, workspaceId, tripId, trip, onClose, onTripUpdated } = props;
 
+  const loadVersion=useRef(0);
   const [rows, setRows] = useState<TripExpenseRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,6 +39,8 @@ export function TripDetailPanel(props: {
   const [currency, setCurrency] = useState<Currency>('AED');
   const [desc, setDesc] = useState('');
   const [category,setCategory]=useState('other');
+  const [accountId,setAccountId]=useState(''),[vatCodeId,setVatCodeId]=useState('');
+  const [loadError,setLoadError]=useState('');
 
   const [saving, setSaving] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -54,9 +57,10 @@ export function TripDetailPanel(props: {
   const canSubmit = status === 'submitted';
 
   useEffect(() => {
-    if (open && tripId) load();
+    if (open && tripId) void load();
+    return()=>{loadVersion.current++;};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, tripId]);
+  }, [open, tripId, workspaceId]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,46 +69,26 @@ export function TripDetailPanel(props: {
     setAmount('');
     setCurrency(workspace?.country==='AT'?'EUR':'AED');
     setCategory('other');
+    setAccountId(workspaceSettings?.default_expense_account_id||'');
+    setVatCodeId(vatCodes.find(code=>code.code==='OOS'&&code.applies_to!=='sales')?.id||'');
     setDesc('');
-  }, [open, tripId]);
+  }, [open, tripId, workspaceId]);
 
   const load = async () => {
     if (!workspaceId || !tripId) return;
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from('v_trip_expenses_aed')
-      .select('*')
-      .eq('workspace_id', workspaceId)
-      .eq('trip_id', tripId)
-      .order('expense_date', { ascending: true });
-
-    if (error) {
-      console.error(error);
-      setRows([]);
-    } else {
-      setRows((data as TripExpenseRow[]) || []);
-    }
-
-    setLoading(false);
+    setLoadError('');const request=++loadVersion.current;
+    try{const data=await loadTripRows(workspaceId,tripId);if(request===loadVersion.current)setRows(data);}catch(error){if(request===loadVersion.current){setRows([]);setLoadError(error instanceof Error?error.message:'Could not load trip expenses.');}}finally{if(request===loadVersion.current)setLoading(false);}
   };
-
-  const nativeCurrency = useMemo(() => {
-    const set = new Set(rows.map((r) => r.currency).filter(Boolean));
-    if (set.size === 1) return Array.from(set)[0];
-    if (set.size === 0) return null;
-    return 'MIXED';
-  }, [rows]);
-
-  const totalNative = useMemo(() => rows.reduce((s, r) => s + Number(r.gross_amount || 0), 0), [rows]);
-  const totalAED = useMemo(() => rows.reduce((s, r) => s + Number(r.amount_aed || 0), 0), [rows]);
 
   const add = async () => {
     if (readOnly) return;
 
     const amt = Number(amount);
-    if (!amount || Number.isNaN(amt) || amt <= 0) return alert('Valid amount required');
+    if(!accountId||!vatCodeId)return alert('Choose an expense account and VAT classification.');
+    if (!amount || !Number.isFinite(amt) || amt <= 0) return alert('Valid amount required');
 
     setSaving(true);
 
@@ -116,6 +100,7 @@ export function TripDetailPanel(props: {
       description: desc || null,
       gross_amount: amt,
       expense_category:category,
+      account_id:accountId,vat_code_id:vatCodeId,
       currency,
       status: 'draft',
     });
@@ -216,18 +201,18 @@ export function TripDetailPanel(props: {
               Close
             </Button>
 
-            <Button variant="secondary" onClick={downloadPdf} disabled={downloading}>
+            <Button variant="secondary" onClick={downloadPdf} disabled={downloading||loading||!!loadError}>
               {downloading ? 'Preparing…' : 'Download PDF'}
             </Button>
 
             {canPrepare && (
-              <Button onClick={prepareTrip} disabled={preparing}>
+              <Button onClick={prepareTrip} disabled={preparing||loading||!!loadError}>
                 {preparing ? 'Preparing…' : 'Prepare'}
               </Button>
             )}
 
             {canSubmit && (
-              <Button onClick={submitTrip} disabled={submitting}>
+              <Button onClick={submitTrip} disabled={submitting||loading||!!loadError}>
                 {submitting ? 'Submitting…' : 'Submit'}
               </Button>
             )}
@@ -235,9 +220,12 @@ export function TripDetailPanel(props: {
         </div>
 
         <div className="p-4 sm:p-6 overflow-auto space-y-6">
+          <p className="rounded-lg bg-blue-50 p-3 text-sm">Entire trip allocated to <strong>{workspace?.legal_name}</strong>. Receipts booked in the receipt inbox appear here without being posted twice.</p>
+          {loadError&&<p role="alert" className="text-red-700">{loadError}</p>}
           <TripAllowances tripId={tripId} readOnly={readOnly} onUpdated={load}/>
           <TripReceiptForm
             locked={readOnly}
+            accounts={accounts} codes={vatCodes} accountId={accountId} vatCodeId={vatCodeId} onAccountChange={setAccountId} onVatCodeChange={setVatCodeId} reportingCurrency={workspace?.base_currency||''}
             date={date}
             merchant={merchant}
             amount={amount}
@@ -259,9 +247,7 @@ export function TripDetailPanel(props: {
           <TripReceiptsTable
             loading={loading}
             rows={rows}
-            totalNative={totalNative}
-            nativeCurrency={nativeCurrency}
-            totalAED={totalAED}
+            reportingCurrency={workspace?.base_currency||''}
           />
 
           {readOnly && <div className="text-sm text-gray-600">This trip is submitted/filed and read-only.</div>}
