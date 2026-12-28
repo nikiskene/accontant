@@ -114,12 +114,7 @@ export function TripCreateModal(props: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/30"
-        onClick={onClose}
-        aria-label="Close"
-      />
+      <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
 
       <div className="relative bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <div className="p-5 sm:p-6 border-b">
