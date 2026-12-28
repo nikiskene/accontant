@@ -39,7 +39,7 @@ export function ReceiptInbox() {
  const splitEditor=useRef<ReceiptSplitEditorHandle>(null);
  const writeBooking=(value:Booking)=>{bookingVersion.current++;setBooking(value);};
  const selection=useRef<string|null>(null),prefillKey=useRef('');
- useEffect(()=>{if(selected&&(selected.status!=='booked'||editingBooked))setBooking(current=>inheritAllocationPurpose(current,selected.description||''));},[selected?.id,selected?.description,selected?.status,editingBooked,booking.lines]);
+ useEffect(()=>{if(selected&&(selected.status!=='booked'||editingBooked))setBooking(current=>current?inheritAllocationPurpose(current,selected.description||''):current);},[selected?.id,selected?.description,selected?.status,editingBooked,booking?.lines]);
  const queryFor=(status=filter)=>{
   let q=supabase.from('receipt_inbox_items').select('*').eq('inbox_tab',tab).order('inbox_date',{ascending:false,nullsFirst:false}).order('id');
   if(status==='active')q=q.not('status','in','(duplicate,ignored)');else if(status==='review')q=q.in('status',['needs_review','received','extracting','failed']);else if(status!=='all')q=q.eq('status',status);
