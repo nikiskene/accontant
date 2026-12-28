@@ -6,7 +6,7 @@ Run the complete contents of `docs/RECEIPT_INBOX_UPDATE.sql` in the **samly.cc**
 
 ## Release sequence
 
-After SQL succeeds, deploy `delete-receipt`, `ingest-receipts` and `postmark-receipt-inbound` to project `ndktajhxihahgfdcsuij`, then release the frontend. The receipt-source request-header fix was deployed separately through PR 29. No local builds, test suites, browser activity or SQL execution were performed. Changes received source review and whitespace checks; device/financial-flow acceptance remains with the owner.
+After SQL succeeds, deploy `delete-receipt`, `ingest-receipts` and `postmark-receipt-inbound` to project `ndktajhxihahgfdcsuij`, then release the frontend. The receipt-source request-header fix was deployed separately through PR 29. No local builds, test suites, browser activity or SQL execution were performed. Changes received source review, syntax-only source parsing and whitespace checks; device/financial-flow acceptance remains with the owner.
 
 ## Inbox behaviour
 
