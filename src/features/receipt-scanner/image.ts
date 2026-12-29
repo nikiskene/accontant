@@ -16,6 +16,8 @@ export async function prepareReceipt(file: File) {
   // Keep text readable: reduce JPEG quality before reducing the dimensions.
   let archive=await encode(2000,.76);
   for(const quality of [.65,.55]) { if(archive.size<=300*1024)break;archive=await encode(2000,quality); }
-  return {extraction,archive};
+  const qr=await encode(900,.8);
+  if(extraction.size>5*1024*1024||archive.size>5*1024*1024)throw new Error('Photo is too large after compression. Try a closer photo of the receipt.');
+  return {extraction,archive,qr};
  } finally {URL.revokeObjectURL(url);}
 }
