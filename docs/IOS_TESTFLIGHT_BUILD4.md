@@ -11,7 +11,7 @@ App Store Connect app: 6847578566. Bundle: cc.samly.app. Existing internal group
 
 ## Release evidence
 
-Canonical project remains the Google Drive Xcode project currently open on the owner's Mac. Repository source mirrors it. Archive: `/Users/iacy/Library/Developer/Xcode/Archives/2026-12-29/Samly-1.0-4.xcarchive`. Signed Release archive succeeded; `codesign --verify --deep --strict` passed. Upload log: `/tmp/samly-build4-upload.log`. Apple processing and internal testing status will be recorded after acceptance. No App Store review submission or public release is authorized by this TestFlight task.
+Canonical project remains the Google Drive Xcode project currently open on the owner's Mac. Repository source mirrors it. Archive: `/Users/iacy/Library/Developer/Xcode/Archives/2026-12-29/Samly-1.0-4.xcarchive`. Signed Release archive succeeded; `codesign --verify --deep --strict` passed. Upload log: `/tmp/samly-build4-upload.log`. Apple processing is `VALID`; internal state is `IN_BETA_TESTING`. Build ID `f40d8279-fb56-47ab-8efd-edc84a8e7fea` is linked to the existing internal group **Samly beta tester**. English TestFlight test notes are saved. The build-upload resource completed with no errors or warnings. No App Store review submission or public release is authorized by this TestFlight task.
 
 ## Owner device checks
 
