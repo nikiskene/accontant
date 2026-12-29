@@ -40,36 +40,11 @@ function formatFooterTimestamp() {
  * - Expense is stored as debit (often positive) -> display as positive
  * - Calculated lines (Gross Profit / Net earnings) should display as "business positive"
  */
-function displayAmount(row: PLRow, amount: number, currency: string) {
-  const label = (row.label || '').toLowerCase();
-
-  const isIncomeSection =
-    label === 'income' ||
-    label.includes('revenue') ||
-    row.row_type === 'calc' ||
-    label.includes('gross profit') ||
-    label.includes('net earnings') ||
-    label.includes('total for income');
-
-  // Expenses should appear positive.
-  const isExpenseSection =
-    label === 'expenses' ||
-    label.includes('expense') ||
-    label.includes('total for expenses') ||
-    label.includes('cost of sales') ||
-    label.includes('total for cost of sales');
-
-  let shown = amount;
-
-  // Income / profit lines: show absolute value
-  if (isIncomeSection) shown = Math.abs(amount);
-
-  // Expense lines: show absolute value
-  if (isExpenseSection) shown = Math.abs(amount);
-
-  // Fallback: if it's a normal line and negative, show abs (safer for P&L readability)
-  if (row.row_type === 'line' && shown < 0) shown = Math.abs(shown);
-
+function displayAmount(row: PLRow, amount: number, currency: string, section = '') {
+  // Credits are negative in the ledger. Flip income/profit signs, never take abs:
+  // a loss or expense refund must retain its economic sign.
+  const income = section === 'income' || row.label.toLowerCase().includes('total for income');
+  const shown = row.row_type === 'calc' || income ? -amount : amount;
   return `${formatMoney(shown)} ${currency}`;
 }
 
@@ -132,14 +107,16 @@ export async function exportPLPdf(workspaceId: string, fromDate: string, toDate:
   // ---- Table content ----
   const plRows: PLRow[] = Array.isArray(rows) ? rows : [];
 
+  let section = '';
   const body = plRows.map((r) => {
+    if(r.row_type==='header')section=r.label.toLowerCase()==='income'?'income':'expense';
     const indent = r.level > 0 ? '  '.repeat(r.level) : '';
     const label = `${indent}${r.label}`;
 
     const amountText =
       r.amount === null || r.row_type === 'header'
         ? ''
-        : displayAmount(r, Number(r.amount), currency);
+        : displayAmount(r, Number(r.amount), currency, section);
 
     return [label, amountText];
   });

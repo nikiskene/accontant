@@ -1,6 +1,6 @@
 // src/pages/Reports.tsx
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
@@ -21,12 +21,17 @@ export function Reports() {
   const [toDate, setToDate] = useState(todayISO());
   const [reportData, setReportData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [generatedPeriod,setGeneratedPeriod]=useState<{from:string;to:string}|null>(null);
+  const request=useRef(0);
+  useEffect(()=>{request.current++;setReportData([]);setGeneratedPeriod(null);setLoading(false);},[workspaceId,reportType,fromDate,toDate,taxYearId]);
 
   const disableRangeInputs = reportType === 'trial_balance';
 
   const loadReport = async () => {
     if (!workspaceId) return;
 
+    const version=++request.current;
+    if(reportType!=='trial_balance'&&(!fromDate||!toDate||fromDate>toDate)){alert('Choose a valid date range: From must be on or before To.');return;}
     setLoading(true);
     try {
       const rows = await runReportRpc({
@@ -36,13 +41,15 @@ export function Reports() {
         toDate,
         taxYearId,
       });
-      setReportData(rows);
+      if(version!==request.current)return;
+      setReportData(rows);setGeneratedPeriod({from:fromDate,to:toDate});
     } catch (e: any) {
+      if(version!==request.current)return;
       console.error('Error loading report:', e);
       alert(`Failed to load report: ${e?.message ?? String(e)}`);
       setReportData([]);
     } finally {
-      setLoading(false);
+      if(version===request.current)setLoading(false);
     }
   };
 
@@ -73,7 +80,8 @@ export function Reports() {
   const credentials = [activeCompany?.vat_trn ? `VAT / Tax No. ${activeCompany.vat_trn}` : '', activeCompany?.ct_trn ? `Corporate Tax No. ${activeCompany.ct_trn}` : ''].filter(Boolean);
   const displayHeader = (key: string) => /amount|balance|debit|credit/i.test(key) && currency ? `${key.replace(/_/g, ' ')} (${currency})` : key.replace(/_/g, ' ');
 
-  const formatValue = (value: any) => {
+  const formatValue = (value: any, key = '') => {
+    if(['code','sort_order','level'].includes(key))return value==null?'-':String(value);
     if (value === null || value === undefined) return '-';
 
     const num = Number(value);
@@ -152,7 +160,7 @@ export function Reports() {
                 .split('_')
                 .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
                 .join(' ')}
-            </h2><p className="mt-1 text-sm font-medium text-gray-700">{activeCompany?.legal_name || 'Company details unavailable'} · Reporting currency: {currency}</p>{credentials.length>0&&<p className="text-xs text-gray-500">{credentials.join(' · ')}</p>}</div>
+            </h2><p className="mt-1 text-sm font-medium text-gray-700">{activeCompany?.legal_name || 'Company details unavailable'} · Reporting currency: {currency}</p>{generatedPeriod&&<p className="text-sm text-gray-600">Period: {generatedPeriod.from} to {generatedPeriod.to}</p>}{credentials.length>0&&<p className="text-xs text-gray-500">{credentials.join(' · ')}</p>}</div>
 
             <div className="flex gap-2">
               {showPdfButton && (
@@ -185,9 +193,9 @@ export function Reports() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {reportData.map((row, idx) => (
                   <tr key={idx} className="hover:bg-gray-50">
-                    {Object.values(row).map((value: any, i) => (
+                    {Object.entries(row).map(([key,value]: [string,any], i) => (
                       <td key={i} className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {formatValue(value)}
+                        {formatValue(value,key)}
                       </td>
                     ))}
                   </tr>
