@@ -192,7 +192,7 @@ export function Layout({ children }: LayoutProps) {
               {workspaces.length > 0 && <Select value={workspaceId || ''} onChange={(e) => selectWorkspace(e.target.value)} className="max-w-[135px] sm:max-w-none sm:min-w-[210px]">
                 {workspaces.map(company => <option key={company.id} value={company.id}>{company.trade_name || company.legal_name}</option>)}
               </Select>}
-              {taxYears.length > 0 && (
+              {currentPath!=='/austrian-declaration' && taxYears.length > 0 && (
                 <div className="hidden items-center gap-2 sm:flex">
                   <span className="text-sm text-gray-600 hidden lg:inline">Tax Year:</span>
                   <Select
