@@ -12,28 +12,51 @@ export function ReceiptScanner(){
  const {workspaces,workspaceId}=useApp();
  const [company,setCompany]=useState(workspaceId||'');
  const [fields,setFields]=useState<ReceiptFields>(blankReceipt);
- const [photo,setPhoto]=useState<{extraction:Blob;archive:Blob}|null>(null);
+ const [photo,setPhoto]=useState<{extraction:Blob;archive:Blob;qr?:Blob}|null>(null);
  const [preview,setPreview]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[saved,setSaved]=useState('');
  const [confirmed,setConfirmed]=useState(false),[submissionId,setSubmissionId]=useState(()=>crypto.randomUUID());
  const camera=useRef<HTMLInputElement>(null),upload=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(!company&&workspaceId)setCompany(workspaceId);},[workspaceId,company]);
  useEffect(()=>{if(!photo){setPreview('');return;}const url=URL.createObjectURL(photo.archive);setPreview(url);return()=>URL.revokeObjectURL(url);},[photo]);
  const invoke=async(form:FormData)=>{
-  const {data,error:failure}=await supabase.functions.invoke('scan-receipt',{body:form});
-  if(failure){let message=failure.message;try{message=(await failure.context.json()).error||message;}catch{/* Preserve network error. */}throw new Error(message);}
-  if(data.error)throw new Error(data.error);return data;
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw new Error('Please sign in again before scanning. Your photo is still available.');
+  let session=sessionData.session;
+  if(!session)throw new Error('Please sign in again before scanning.');
+  if((session.expires_at||0)*1000<Date.now()+60000){const refreshed=await supabase.auth.refreshSession();if(refreshed.error||!refreshed.data.session)throw new Error('Your session expired. Please sign in again.');session=refreshed.data.session;}
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),70000);
+   let response:Response;
+   try{response=await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/scan-receipt`,{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:form,signal:controller.signal});}
+   catch(e){throw new Error(e instanceof Error&&e.name==='AbortError'?'Receipt detection timed out. Retry or enter the details manually.':'Your photo could not reach Samly. Check your connection and retry.');}
+   finally{window.clearTimeout(timeout);}
+   if(response.status===401&&attempt===0){const refreshed=await supabase.auth.refreshSession();if(refreshed.error||!refreshed.data.session)throw new Error('Your session expired. Please sign in again.');session=refreshed.data.session;continue;}
+   const data=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(data?.error||data?.message||(response.status===401?'Please sign in again.':`Receipt service unavailable (${response.status}). Retry shortly.`));
+   if(!data||typeof data!=='object')throw new Error('Receipt service returned an unreadable response. Retry shortly.');
+   if(data.error)throw new Error(data.error);return data;
+  }
+  throw new Error('Please sign in again before scanning.');
  };
- const detect=async(image:{extraction:Blob;archive:Blob})=>{
-  const form=new FormData();form.set('action','extract');form.set('workspace_id',company);form.set('photo',image.extraction,'capture.jpg');
+
+ const detect=async(image:{extraction:Blob;archive:Blob;qr?:Blob})=>{
+  const form=new FormData();form.set('action','extract');form.set('workspace_id',company);form.set('photo',image.extraction,'capture.jpg');if(image.qr)form.set('qr_photo',image.qr,'qr.jpg');
   const result=await invoke(form);
   const normalized={...blankReceipt(),...result.fields};
   for(const key of ['vendor','tax_number','invoice_number','document_date','due_date','currency','description'] as const)normalized[key]=normalized[key]||'';
+  normalized.taxes=Array.isArray(normalized.taxes)?normalized.taxes:[];
   setFields(normalized);setNotice(`${result.qr_detected?'QR code detected. ':''}Check the detected details and fill in anything missing.`);
  };
  const capture=async(file?:File)=>{
   if(!file)return;setBusy('Reading receipt…');setError('');setNotice('');setSaved('');setConfirmed(false);setFields(blankReceipt());setPhoto(null);setSubmissionId(crypto.randomUUID());
   try{const image=await prepareReceipt(file);setPhoto(image);setBusy('Detecting receipt details…');try{await detect(image);}catch(e){setError(`${(e as Error).message} Your photo is ready; enter the details below.`);}}
   catch(e){setError('Could not read this photo. Please try a JPEG or PNG image.');}finally{setBusy('');}
+ };
+ const retryDetection=async()=>{
+  if(!photo||busy)return;
+  if((fields.vendor||fields.document_date||fields.gross_amount||fields.taxes.length)&&!window.confirm('Replace the current receipt details with a new detection?'))return;
+  setBusy('Detecting receipt details…');setError('');setNotice('');setConfirmed(false);
+  try{await detect(photo);}catch(e){setError(`${(e as Error).message} Your photo and entered details have been kept.`);}finally{setBusy('');}
  };
  const update=<K extends keyof ReceiptFields>(key:K,value:ReceiptFields[K])=>{setFields(current=>({...current,[key]:value}));setConfirmed(false);};
  const submit=async()=>{
@@ -50,7 +73,7 @@ export function ReceiptScanner(){
   {saved?<div className="bg-white border rounded-xl p-5 space-y-4"><h2 className="text-xl font-semibold">Receipt submitted</h2><div className="flex flex-wrap gap-3"><a className="rounded-lg bg-blue-600 text-white px-4 py-3" href={`/receipt-inbox?receipt=${saved}`}>Complete accounting information</a><Button variant="secondary" onClick={()=>{setSaved('');setPhoto(null);setFields(blankReceipt());setNotice('');}}>Scan another receipt</Button></div></div>:<>
   <input ref={camera} className="hidden" type="file" accept="image/*" capture="environment" onChange={e=>{void capture(e.target.files?.[0]);e.target.value='';}}/>
   <input ref={upload} className="hidden" type="file" accept="image/*" onChange={e=>{void capture(e.target.files?.[0]);e.target.value='';}}/>
-  <div className="flex flex-wrap gap-3"><Button disabled={!company||!!busy} onClick={()=>camera.current?.click()}><Camera className="w-5 h-5 mr-2"/>{photo?'Retake photo':'Scan receipt'}</Button><Button variant="secondary" disabled={!company||!!busy} onClick={()=>upload.current?.click()}><Upload className="w-5 h-5 mr-2"/>Choose photo</Button>{photo&&<Button variant="secondary" disabled={!!busy} onClick={()=>{setPhoto(null);setFields(blankReceipt());setConfirmed(false);setNotice('');setError('');}}>Discard</Button>}</div>
+  <div className="flex flex-wrap gap-3"><Button disabled={!company||!!busy} onClick={()=>camera.current?.click()}><Camera className="w-5 h-5 mr-2"/>{photo?'Retake photo':'Scan receipt'}</Button><Button variant="secondary" disabled={!company||!!busy} onClick={()=>upload.current?.click()}><Upload className="w-5 h-5 mr-2"/>Choose photo</Button>{photo&&<Button variant="secondary" disabled={!!busy} onClick={()=>void retryDetection()}>Retry detection</Button>}{photo&&<Button variant="secondary" disabled={!!busy} onClick={()=>{setPhoto(null);setFields(blankReceipt());setConfirmed(false);setNotice('');setError('');}}>Discard</Button>}</div>
   {busy&&<p role="status" aria-live="polite">{busy}</p>}
   {!photo&&!busy&&<p className="p-6 border border-dashed rounded-xl text-gray-600">Keep the full receipt in view, including the QR code. Use good light and check that small print is sharp.</p>}
   {photo&&<div className="grid md:grid-cols-2 gap-5 items-start"><div className="space-y-3"><img src={preview} alt="Compressed receipt preview — check the small print is readable" className="w-full max-h-[70vh] object-contain border rounded-lg bg-white"/><a href={preview} target="_blank" rel="noreferrer" className="text-blue-700 underline">Open full preview to check readability</a><Button variant="secondary" disabled={!!busy} onClick={()=>{setPhoto({...photo,archive:photo.extraction});setConfirmed(false);}}>Use sharper saved photo</Button><p className="text-sm text-gray-600">Saved photo: {Math.round(photo.archive.size/1024)} KB. Only this compressed photo is kept after submission.</p></div>

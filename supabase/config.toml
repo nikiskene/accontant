@@ -4,3 +4,7 @@ verify_jwt = false
 
 [functions.postmark-receipt-inbound]
 verify_jwt = false
+
+# Scanner authenticates the user and verifies company write access in its handler.
+[functions.scan-receipt]
+verify_jwt = false
