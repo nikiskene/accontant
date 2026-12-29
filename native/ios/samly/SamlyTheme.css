@@ -1,0 +1,58 @@
+/* Native host screen theme. PDF frames and print output do not inherit this file. */
+@media screen {
+ html.samly-app-theme { --canvas:#f1f8f5; --ink:#102a2a; --muted:#52665e; --action:#176b57; --border:#d5e4dd; background:var(--canvas); }
+ .samly-app-theme body { background:var(--canvas); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+ .samly-app-theme :is(h1,h2,h3) { font-family:ui-rounded,-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:-.025em; }
+ .samly-app-theme :is(.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-\[\#fbfaf8\]) { background-color:var(--canvas)!important; }
+ .samly-app-theme :is(.bg-blue-600,.bg-blue-700) { background-color:var(--action)!important; }
+ .samly-app-theme :is(.bg-blue-50,.bg-blue-100) { background-color:#ddefe7!important; }
+ .samly-app-theme :is(.text-blue-600,.text-blue-700,.text-blue-800) { color:var(--action)!important; }
+ .samly-app-theme :is(.text-gray-900,.text-slate-900) { color:var(--ink)!important; }
+ .samly-app-theme :is(.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600) { color:var(--muted)!important; }
+ .samly-app-theme :is(.border-gray-200,.border-gray-300,.border-slate-200) { border-color:var(--border)!important; }
+ .samly-app-theme :is(button,input,select,textarea) { accent-color:var(--action); }
+ .samly-app-theme :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { border-radius:12px; background-color:white; color:var(--ink); }
+ .samly-app-theme :is(button,a,input,select,textarea):focus-visible { outline:3px solid var(--action)!important; outline-offset:3px; }
+ .samly-app-theme :is(.rounded-lg.bg-white,.rounded-xl.bg-white,.rounded-2xl.bg-white) { border-radius:18px; }
+ .samly-app-theme :is(.shadow,.shadow-sm) { box-shadow:0 3px 14px #102a2a09; }
+ .samly-app-theme :is(td,th) { font-variant-numeric:tabular-nums; }
+ .samly-app-theme aside { background:#e5f1eb!important; color:var(--ink)!important; border-right:1px solid var(--border); }
+ .samly-app-theme aside :is(.text-white,.text-gray-300,.text-gray-400,.text-blue-50,.text-blue-100,.text-blue-200) { color:var(--ink)!important; }
+ .samly-app-theme aside .border-gray-800 { border-color:var(--border)!important; }
+ .samly-app-theme aside button.bg-blue-600 { color:white!important; }
+ .samly-app-theme aside button:not(.bg-blue-600):hover { background-color:#d5e9df!important; }
+ .samly-app-theme .samly-auth-screen { background:var(--canvas)!important; }
+ .samly-app-theme .samly-auth-screen > .absolute { display:none; }
+ .samly-app-theme .samly-auth-screen .bg-white\/95 { background:white; border:1px solid var(--border); box-shadow:0 18px 60px #102a2a0a; border-radius:24px; }
+ .samly-app-theme .samly-auth-screen .text-white { color:var(--ink); }
+ .samly-app-theme .samly-auth-screen .border-white\/30 { border-color:var(--border); }
+ .samly-app-theme .samly-auth-screen img[alt=Samly] { height:64px; }
+ .samly-app-theme .samly-workspace-header .ml-3.flex.items-center { display:none; }
+ .samly-app-theme button.samly-replay-tour { display:inline-flex!important; font-size:13px; white-space:nowrap; }
+ @media (max-width:640px) {
+  .samly-app-theme .samly-auth-screen > .relative { padding:20px; gap:32px; justify-content:center; }
+  .samly-app-theme .samly-auth-screen .self-end { align-self:stretch; }
+  .samly-app-theme main :is(h1,h2) { text-wrap:balance; }
+  .samly-app-theme .samly-workspace-header { padding:10px 12px; }
+  .samly-app-theme .samly-workspace-header > div { flex-wrap:wrap; }
+  .samly-app-theme .samly-workspace-header > div > .flex.items-center.gap-2 { flex-wrap:wrap; }
+ }
+}
+@media screen {
+ .samly-app-theme .samly-report-overview { background:white; border:1px solid #d5e4dd; border-radius:22px; padding:24px; margin-bottom:24px; color:#102a2a; }
+ .samly-app-theme .samly-report-overview h2 { font-size:22px; font-weight:700; margin-bottom:6px; }
+ .samly-app-theme .samly-report-overview p { color:#52665e; font-size:14px; line-height:1.55; }
+ .samly-app-theme .samly-chart-row { display:grid; grid-template-columns:1fr auto; gap:9px; margin-top:22px; font-size:15px; }
+ .samly-app-theme .samly-chart-row strong { font-variant-numeric:tabular-nums; }
+ .samly-app-theme .samly-chart-track { grid-column:1/-1; height:18px; border-radius:7px; background:#f1f8f5; position:relative; overflow:hidden; }
+ .samly-app-theme .samly-chart-track:after { position:absolute; top:0; bottom:0; left:50%; width:1px; background:#8baba0; content:""; }
+ .samly-app-theme .samly-chart-bar { position:absolute; height:100%; background:#176b57; border-radius:5px; }
+ .samly-app-theme .samly-chart-cost { background:#7b957f; }
+ .samly-app-theme .samly-chart-negative { background:#a34b46; }
+ .samly-app-theme .samly-chart-note { margin-top:20px; font-size:12px!important; }
+}
+@media print { .samly-report-overview { display:none!important; } }
+@media screen {
+ html.samly-native-plan-screen #root > main { visibility:hidden; }
+ .samly-app-theme #pricing { display:none!important; }
+}
