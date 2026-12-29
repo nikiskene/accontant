@@ -1,5 +1,5 @@
 import { MyAccount } from './pages/MyAccount';
-import {AustrianDeclaration} from './pages/AustrianDeclaration';
+import {Declarations} from './pages/Declarations';
 import { useState, useEffect } from 'react';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { Layout } from './components/Layout';
@@ -125,7 +125,7 @@ function Router() {
       case '/austrian-tax-setup':
         return <AustrianTaxSetup />;
       case '/austrian-declaration':
-        return <AustrianDeclaration />;
+        return <Declarations />;
       case '/fixed-assets':
         return <FixedAssets />;
       case '/statement-imports':
