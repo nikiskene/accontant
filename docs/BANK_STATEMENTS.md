@@ -48,7 +48,7 @@ business purpose or an entitlement to input VAT. Existing receipt evidence stays
 attached to the original booking. Files remain in private storage and are opened
 with short-lived signed links.
 
-Validation: source review and whitespace checks only. No local tests, builds,
+Validation: source syntax review and whitespace checks only. No local tests, builds,
 browser actions or SQL execution, following the owner's standing workflow.
 Deployment builds do not establish authenticated functional QA. Owner checks:
 upload the sample, review and balance it, match one existing expense and payment,
