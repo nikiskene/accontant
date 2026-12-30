@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 const id=n=>`00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
 const q=n=>`'${id(n)}'`;
-const migration=await readFile(new URL('../supabase/manual/125_statement_completion_and_vat_summary.sql',import.meta.url),'utf8');
+const migration=await readFile(new URL('../supabase/manual/126_statement_completion_and_vat_summary.sql',import.meta.url),'utf8');
 
 async function database(){
  const db=new PGlite();

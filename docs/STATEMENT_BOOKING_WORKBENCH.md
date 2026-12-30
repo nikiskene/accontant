@@ -70,9 +70,9 @@ retry after a network interruption; restore an ignored row; check that a posted
 row offers no second booking and that receipts return to the original statement.
 
 
-### Automatic booking completion (125)
+### Automatic booking completion (126)
 
-Apply `supabase/manual/125_statement_completion_and_vat_summary.sql` after 122–124,
+Apply `supabase/manual/126_statement_completion_and_vat_summary.sql` after 122–125,
 before deploying the updated frontend. The list and workbench show **Booking
 completed** once every non-empty imported statement row has a valid posting,
 linked customer payment, or deliberate exclusion. The underlying import status

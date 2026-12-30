@@ -1,4 +1,4 @@
--- Owner-run after 122-124. No historical transactions or import states are changed.
+-- Owner-run after 122-125. No historical transactions or import states are changed.
 begin;
 
 -- Keep 'imported' as the immutable import lifecycle state. Booking completion is
