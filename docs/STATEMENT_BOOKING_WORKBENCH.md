@@ -68,3 +68,24 @@ review: ignore one row and verify an unchanged statement balance; confirm an
 existing expense; post one private debit/credit and one refund to chosen accounts;
 retry after a network interruption; restore an ignored row; check that a posted
 row offers no second booking and that receipts return to the original statement.
+
+
+### Automatic booking completion (126)
+
+Apply `supabase/manual/126_statement_completion_and_vat_summary.sql` after 122–125,
+before deploying the updated frontend. The list and workbench show **Booking
+completed** once every non-empty imported statement row has a valid posting,
+linked customer payment, or deliberate exclusion. The underlying import status
+remains `imported` so imported-row protections still apply. Completion is
+calculated from current records on each reload and after booking actions;
+restoring an exclusion or reversing a linked posting reopens the displayed
+status. Stale booking links are flagged rather than silently booked twice.
+
+The same install restores the Reports / VAT Summary RPC with the argument names
+used by the client, member-only execution, and the current Austrian/UAE VAT
+account codes. It uses signed posted ledger lines and does not change postings.
+This operational ledger summary is not a VAT declaration or tax assessment.
+
+Run `npm run test:statement-vat` for the database regression tests. After SQL
+installation and frontend deployment, verify a completed statement, restore a
+test exclusion in a test company, and generate the VAT report for each company.

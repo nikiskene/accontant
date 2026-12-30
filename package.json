@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test:einvoicing": "node --experimental-strip-types --test tests/einvoicing.test.mjs tests/einvoicing-sql.test.mjs tests/docflow-sandbox.test.mjs tests/docflow-mapping.test.mjs tests/invoice-math.test.mjs tests/invoice-details.test.mjs tests/invoice-defaults.test.mjs tests/invoice-address-refresh.test.mjs",
     "test:receipt-ingestion": "node --experimental-strip-types --test tests/receipt-ingestion.test.mjs",
+    "test:statement-vat": "node --test tests/statement-completion-vat.test.mjs",
     "test:travel": "node --experimental-strip-types --test tests/travel-allowances.test.mjs"
   },
   "dependencies": {
@@ -41,3 +42,4 @@
     "vite": "^5.4.2"
   }
 }
+
