@@ -38,7 +38,7 @@ begin
  select code||' · '||name into counter_name from public.accounts where workspace_id=b.workspace_id and is_active and id::text=latest->>'counter_account_id' and id<>p_account_id;
  if counter_name is null then return jsonb_build_object('unavailable_account',true,'examples',examples);end if;
  return jsonb_build_object('examples',examples,'counter_account_name',counter_name,'source_transaction_id',source_id,'signature',signature,
-  'booking',jsonb_build_object('kind',latest->>'kind','category',latest->>'category','counter_account_id',latest->>'counter_account_id,
+  'booking',jsonb_build_object('kind',latest->>'kind','category',latest->>'category','counter_account_id',latest->>'counter_account_id',
    'note',case when signature='stornospesen' then 'STORNOSPESEN' else coalesce(b.description,b.reference,'') end));
 end $$;
 revoke all on function public.bank_booking_defaults(uuid,uuid) from public,anon;
