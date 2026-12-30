@@ -29,3 +29,5 @@ exports/
 tmp/
 supabase/.temp/
 *.zip
+
+.netlify/

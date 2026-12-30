@@ -1,6 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {decodeReceiptQr} from '../ingest-receipts/qr.ts';
-import {documentInstructions} from '../ingest-receipts/core.ts';
+import {documentInstructions,normalizeSupplierName} from '../ingest-receipts/core.ts';
 import {validateReceipt, type ReceiptFields} from '../../../src/features/receipt-scanner/model.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version','Access-Control-Allow-Methods':'POST, OPTIONS'};
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -35,17 +35,22 @@ Deno.serve(async req=>{
   const validation=validateReceipt(fields);if(validation)return json({error:validation},400);
   const id=String(form.get('id')||'');if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:'Invalid submission ID'},400);
   const db=createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'));
-  const old=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence').eq('id',id).maybeSingle());
-  if(old){if(old.workspace_id!==workspace||old.entity_evidence?.submitted_by!==user.id)return json({error:'Submission ID already used.'},409);return json({id:old.id});}
+  const old=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence,receipt_reference').eq('id',id).maybeSingle());
+  if(old){if(old.workspace_id!==workspace||old.entity_evidence?.submitted_by!==user.id)return json({error:'Submission ID already used.'},409);return json({id:old.id,receipt_reference:old.receipt_reference});}
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
   let duplicate=check(await db.from('receipt_candidates').select('id').eq('workspace_id',workspace).eq('file_hash',hash).limit(1).maybeSingle());
   if(!duplicate&&fields.invoice_number.trim())duplicate=check(await db.from('receipt_candidates').select('id').eq('workspace_id',workspace).ilike('vendor',fields.vendor.replace(/[%_]/g,'')).eq('invoice_number',fields.invoice_number.trim()).limit(1).maybeSingle());
   if(!duplicate)duplicate=check(await db.from('receipt_candidates').select('id').eq('workspace_id',workspace).ilike('vendor',fields.vendor.replace(/[%_]/g,'')).eq('document_date',fields.document_date).eq('gross_amount',fields.gross_amount).eq('currency',fields.currency).limit(1).maybeSingle());
+  const tripId=String(form.get('trip_id')||'')||null;
+  if(tripId&&!check(await db.from('trips').select('id').eq('id',tripId).eq('workspace_id',workspace).eq('status','draft').maybeSingle()))return json({error:'Choose an open trip in this company.'},400);
+  const suppliers=check(await db.from('counterparties').select('id,name,company_name,alias').eq('workspace_id',workspace).or('kind.eq.vendor,kind.eq.both').limit(200));
+  const supplierName=normalizeSupplierName(fields.vendor);
+  const supplier=supplierName?suppliers.find(item=>[item.name,item.company_name,item.alias].some(name=>normalizeSupplierName(name)===supplierName)):null;
   const path=`${workspace}/${user.id}/${id}/scan.jpg`;
   const upload=await db.storage.from('receipt-originals').upload(path,bytes,{contentType:'image/jpeg',upsert:false});
   if(upload.error){
-   const concurrent=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence').eq('id',id).maybeSingle());
-   if(concurrent?.workspace_id===workspace&&concurrent.entity_evidence?.submitted_by===user.id)return json({id});
+   const concurrent=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence,receipt_reference').eq('id',id).maybeSingle());
+   if(concurrent?.workspace_id===workspace&&concurrent.entity_evidence?.submitted_by===user.id)return json({id,receipt_reference:concurrent.receipt_reference});
    if(!/already exists|duplicate/i.test(upload.error.message))throw upload.error;
    const stored=check(await db.storage.from('receipt-originals').download(path));
    const storedHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await stored.arrayBuffer()))).map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -54,8 +59,8 @@ Deno.serve(async req=>{
 
   const vatNeedsReview=!fields.taxes.length||Math.round(fields.taxes.reduce((sum,line)=>sum+line.gross,0)*100)!==Math.round(fields.gross_amount!*100)||fields.taxes.some(line=>line.gross<=0||line.tax>line.gross);
   const booking={lines:fields.taxes.map(line=>({...line,account_id:'',vat_code_id:'',description:fields.description,private_percent:0,deductible_percent:100,vat_recovery_percent:0}))};
-  const result=await db.from('receipt_candidates').insert({id,workspace_id:workspace,source_key:`scanner:${id}`,file_path:path,filename:'receipt-scan.jpg',mime_type:'image/jpeg',file_hash:hash,vendor:fields.vendor.trim(),invoice_number:fields.invoice_number.trim()||null,document_date:fields.document_date,due_date:fields.due_date||null,currency:fields.currency,gross_amount:fields.gross_amount,description:fields.description,extraction:{...fields,source:'mobile_scanner',reviewed:true,tax_reconciliation_required:vatNeedsReview,photo_bytes:bytes.length},extraction_method:'scanner_reviewed',entity_evidence:{source:'mobile_scanner',submitted_by:user.id},status:'needs_review',booking,duplicate_status:duplicate?'possible_duplicate':'none',duplicate_of:duplicate?.id||null,review_reasons:['Receipt details reviewed in scanner. Complete accounting information.',...(vatNeedsReview?['VAT breakdown needs reconciliation in the receipt inbox before booking.']:[]),...(duplicate?['Possible duplicate receipt; review before booking.']:[])]});
-  if(result.error){const concurrent=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence').eq('id',id).maybeSingle());if(concurrent?.workspace_id===workspace&&concurrent.entity_evidence?.submitted_by===user.id)return json({id});if(!upload.error)await db.storage.from('receipt-originals').remove([path]);throw result.error;}
-  return json({id,possible_duplicate:!!duplicate});
+  const result=await db.from('receipt_candidates').insert({id,workspace_id:workspace,trip_id:tripId,supplier_id:supplier?.id||null,source_key:`scanner:${id}`,file_path:path,filename:'receipt-scan.jpg',mime_type:'image/jpeg',file_hash:hash,vendor:fields.vendor.trim(),invoice_number:fields.invoice_number.trim()||null,document_date:fields.document_date,due_date:fields.due_date||null,currency:fields.currency,gross_amount:fields.gross_amount,description:fields.description,extraction:{...fields,source:'mobile_scanner',reviewed:true,tax_reconciliation_required:vatNeedsReview,photo_bytes:bytes.length},extraction_method:'scanner_reviewed',entity_evidence:{source:'mobile_scanner',submitted_by:user.id},status:'needs_review',booking,duplicate_status:duplicate?'possible_duplicate':'none',duplicate_of:duplicate?.id||null,review_reasons:['Receipt details reviewed in scanner. Complete accounting information.',...(vatNeedsReview?['VAT breakdown needs reconciliation in the receipt inbox before booking.']:[]),...(duplicate?['Possible duplicate receipt; review before booking.']:[])]});
+  if(result.error){const concurrent=check(await db.from('receipt_candidates').select('id,workspace_id,entity_evidence,receipt_reference').eq('id',id).maybeSingle());if(concurrent?.workspace_id===workspace&&concurrent.entity_evidence?.submitted_by===user.id)return json({id,receipt_reference:concurrent.receipt_reference});if(!upload.error)await db.storage.from('receipt-originals').remove([path]);throw result.error;}
+  return json({id,possible_duplicate:!!duplicate,receipt_reference:check(await db.from('receipt_candidates').select('receipt_reference').eq('id',id).single()).receipt_reference});
  } catch(error){console.error('scan-receipt',error);return json({error:error instanceof Error?error.message:typeof error==='object'&&error&&'message' in error?String(error.message):'The receipt could not be processed. Please try again.'},400);}
 });
