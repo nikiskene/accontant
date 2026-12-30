@@ -1,7 +1,7 @@
 import {forwardRef,useId,useImperativeHandle,useRef,useState} from 'react';
 import type {Account,VatCode} from '../../lib/types';
 import {ReceiptAllocation} from './ReceiptAllocation';
-import {allocationAmounts,emptyLine,inheritAllocationPurpose,isUnusedRestaurantLine,moneyCents,receiptAllocationAmounts,splitMatchesTotal,type Allocation,type Booking} from './model';
+import {allocationAmounts,isSelfAssessedVat,needsVatDecision,emptyLine,inheritAllocationPurpose,isUnusedRestaurantLine,moneyCents,receiptAllocationAmounts,splitMatchesTotal,type Allocation,type Booking} from './model';
 
 export interface ReceiptSplitEditorHandle { validate:()=>boolean }
 interface Props {
@@ -17,6 +17,11 @@ function lineIssues(line:Allocation,props:Props):string[] {
  if((props.requireVatCode||props.booking.lines.length>1||line.vat_code_id)&&!props.codes.some(c=>c.id===line.vat_code_id&&c.applies_to!=='sales'))issues.push('Choose a purchase VAT code.');
  if(props.booking.lines.length>1&&!line.description.trim())issues.push('Enter the business purpose or a separate dedication.');
  if(!Number.isFinite(line.tax)||Math.abs(line.tax*100-moneyCents(line.tax))>1e-8)issues.push('Enter VAT to the cent.');
+ const code=props.codes.find(c=>c.id===line.vat_code_id);
+ if(needsVatDecision(line,(code?.vat_rate||0)*100)&&line.vat_recovery_confirmed!==true)issues.push('Explicitly choose VAT recovery.');
+ if(isSelfAssessedVat(code?.code)){
+  if(line.reverse_charge_confirmed!==true||line.tax!==0||Number(props.booking.receipt_private_percent??line.private_percent)!==0||line.tax_rate!==Number(code?.vat_rate)*100)issues.push('Verify the reverse-charge invoice, rate and zero private share.');
+ }else if(line.reverse_charge_confirmed)issues.push('Review the VAT classification again.');
  try{allocationAmounts(line);}catch{issues.push('Check VAT, private share and deduction percentages.');}
  return issues;
 }
@@ -63,3 +68,4 @@ export const ReceiptSplitEditor=forwardRef<ReceiptSplitEditorHandle,Props>(funct
   {!multiple&&<button type="button" onClick={add} className="min-h-11 rounded-lg border px-3 text-sm text-blue-700">+ Add subamount / VAT rate</button>}
  </section>;
 });
+

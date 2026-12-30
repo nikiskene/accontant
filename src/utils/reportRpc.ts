@@ -47,11 +47,17 @@ export async function runReportRpc(params: {
       break;
 
     case 'vat_summary':
-      // vat_summary(p_workspace_id uuid, p_from date, p_to date)
-      result = await supabase.rpc('vat_summary', {
+      // Separate source-document VAT from actual tax-account ledger movements.
+      result = await supabase.rpc('vat_summary_detail', {
         p_workspace_id: workspaceId,
         p_from: fromDate,
         p_to: toDate,
+      });
+      break;
+
+    case 'vat_review':
+      result = await supabase.rpc('vat_receipt_review', {
+        p_workspace_id: workspaceId, p_from: fromDate, p_to: toDate,
       });
       break;
 

@@ -17,6 +17,7 @@ export function receiptRequirements(booking: Booking, currency: string | null, b
   }
  }
  return {inputVat,privateUse,nonDeductible,
-  explanation:booking.lines.some(line=>line.tax>0||line.private_percent>0||line.deductible_percent<100),
+  explanation:booking.lines.some(line=>line.tax>0||line.reverse_charge_confirmed===true||line.private_percent>0||line.deductible_percent<100),
   exchangeRate:!!currency&&!!baseCurrency&&currency!==baseCurrency};
 }
+
