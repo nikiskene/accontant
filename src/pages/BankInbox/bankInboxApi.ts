@@ -98,7 +98,22 @@ export function matchExplanation(candidate:MatchCandidate,bank:BankTransaction){
 }
 export async function statementWorkbench(statementId:string,accountId:string|null){
  const {data,error}=await supabase.rpc('get_statement_workbench',{p_import_id:statementId,p_account_id:accountId});
- if(error)throw error;return (data||[]) as StatementWorkRow[];
+ if(!error&&Array.isArray(data)&&data.length)return {rows:data as StatementWorkRow[],matchingError:null as string|null};
+ // A suggestion error must not hide valid bank rows or falsely report completion.
+ const source=await supabase.from('bank_statement_rows').select('id,bank_transaction_id').eq('statement_import_id',statementId).order('row_order');
+ if(source.error)throw source.error;
+ const ids=[...new Set((source.data||[]).map(row=>row.bank_transaction_id).filter(Boolean))] as string[];
+ const banks:BankTransaction[]=[],links:NonNullable<StatementWorkRow['reconciliation'] & {bank_transaction_id:string}>[]=[];
+ for(let offset=0;offset<ids.length;offset+=100){
+  const chunk=ids.slice(offset,offset+100);
+  const [bankRows,reconciliations]=await Promise.all([
+   supabase.from('bank_transactions').select('*').in('id',chunk),
+   supabase.from('bank_reconciliations').select('bank_transaction_id,target_type,transaction_id,category,note').in('bank_transaction_id',chunk),
+  ]);
+  if(bankRows.error||reconciliations.error)throw bankRows.error||reconciliations.error;
+  banks.push(...(bankRows.data||[]) as BankTransaction[]);links.push(...(reconciliations.data||[]));
+ }
+ return {rows:(source.data||[]).map(row=>({row_id:row.id,bank_transaction:banks.find(bank=>bank.id===row.bank_transaction_id)||null,reconciliation:links.find(link=>link.bank_transaction_id===row.bank_transaction_id)||null,matches:[]})) as StatementWorkRow[],matchingError:error?.message||'Matching suggestions did not load.'};
 }
 
 export function matchActionLabel(candidate:MatchCandidate){
