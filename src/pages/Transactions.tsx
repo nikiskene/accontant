@@ -250,7 +250,7 @@ export function Transactions() {
                   {txn.txn_date ? new Date(txn.txn_date).toLocaleDateString() : '-'}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{(txn as any).txn_type}</td>
-                <td className="px-6 py-4 text-sm text-gray-900">{txn.description || '-'}</td>
+                <td className="px-6 py-4 text-sm text-gray-900">{txn.description || '-'}{txn.invoice_number&&<p className="text-xs text-gray-500">Invoice number: {txn.invoice_number}</p>}</td>
                 <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge((txn as any).status)}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm">
                   <Button
@@ -304,7 +304,7 @@ export function Transactions() {
                 <p className="text-base">{getStatusBadge((selectedTxn as any).status)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-600">Description</p>
+                <p className="text-sm font-medium text-gray-600">Invoice number</p><p className="mb-2">{selectedTxn.invoice_number||'—'}</p><p className="text-sm font-medium text-gray-600">Description</p>
                 <p className="text-base text-gray-900">{selectedTxn.description || '-'}</p>
               </div>
             </div>
