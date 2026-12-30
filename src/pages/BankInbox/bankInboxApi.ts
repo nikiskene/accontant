@@ -89,3 +89,14 @@ export async function setBankTxnStatus(workspaceId: string, bankTxnId: string, s
 
   if (error) throw error;
 }
+export type MatchCandidate={kind:'transaction'|'payment'|'invoice';id:string;date:string;label:string;amount:number;currency:string;score:number};
+export type StatementWorkRow={row_id:string;bank_transaction:BankTransaction|null;reconciliation:{target_type:string;transaction_id:string|null;category:string|null;note:string|null}|null;matches:MatchCandidate[]};
+export function matchExplanation(candidate:MatchCandidate,bank:BankTransaction){
+ const days=Math.abs(Math.round((Date.parse(candidate.date)-Date.parse(bank.booked_date))/86400000));
+ const amount=Math.abs(Number(candidate.amount)-Number(bank.amount))<.005?'Exact amount':candidate.kind==='invoice'?'Partial invoice payment':'Check amount';
+ return `${amount} · ${days===0?'same date':`${days} day${days===1?'':'s'} apart`} · ${candidate.currency}`;
+}
+export async function statementWorkbench(statementId:string,accountId:string|null){
+ const {data,error}=await supabase.rpc('get_statement_workbench',{p_import_id:statementId,p_account_id:accountId});
+ if(error)throw error;return (data||[]) as StatementWorkRow[];
+}

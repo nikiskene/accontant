@@ -1,5 +1,8 @@
 # Monthly bank statements and reconciliation
 
+For the current on-statement booking workflow and private/refund posting, also
+activate migration 122 and see `STATEMENT_BOOKING_WORKBENCH.md`.
+
 Activation: run `supabase/manual/118_bank_reconciliation.sql` manually in the
 samly.cc Supabase SQL editor. This assumes the existing statement import and
 receipt booking migrations (025, 027 and 105 onward) are installed. No existing
@@ -8,8 +11,8 @@ financial records are rewritten by installation. The final result should say
 
 Accounting → Statement Imports retains the original PDF, extracts proposed rows,
 requires review of every row and checks opening balance + movements = closing
-balance before import. Imported rows cannot be edited or imported again. Ignoring
-transactions is not permitted as a way to pass the completeness check.
+balance before import. Imported rows cannot be edited or imported again. Migration 122 permits “Ignore for booking” while retaining every row and signed
+amount in the completeness and balance checks.
 
 For the supplied Bank Austria February 2026 PDF, select pages 2–13. Page 1 is the
 cover; pages 14–35 are individual vouchers, repeating summary transactions.
