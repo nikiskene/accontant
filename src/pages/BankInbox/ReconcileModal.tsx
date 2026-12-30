@@ -1,235 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useApp } from '../../contexts/AppContext';
-import { supabase } from '../../lib/supabase';
-import { BankTransaction } from '../../lib/types';
-import { Button } from '../../components/Button';
-import { Modal } from '../../components/Modal';
-import { Input } from '../../components/Input';
+import {useEffect,useState} from 'react';
+import {useApp} from '../../contexts/AppContext';
+import {supabase} from '../../lib/supabase';
+import type {BankTransaction} from '../../lib/types';
+import {Button} from '../../components/Button';
+import {Modal} from '../../components/Modal';
+import {Input} from '../../components/Input';
 
-import { getDefaultTaxYearId, getWorkspaceSettings, setBankTxnStatus, upsertCounterparty } from './bankInboxApi';
-
-type Props = {
-  isOpen: boolean;
-  onClose: () => void;
-  bankTxn: BankTransaction | null;
-  workspaceId: string | null;
-  onChanged: () => Promise<void> | void;
-};
-
-type AccountRow = { id: string; code: string; name: string; type: string };
-
-export function ReconcileModal({ isOpen, onClose, bankTxn, workspaceId, onChanged }: Props) {
-  const { accounts } = useApp();
-  const [posting, setPosting] = useState(false);
-  const [memo, setMemo] = useState('');
-  const [expenseAccountId, setExpenseAccountId] = useState('');
-  const [status, setStatus] = useState<'posted' | 'draft'>('posted');
-
-  const expenseAccounts = useMemo(() => {
-    return (accounts || []).filter((a: any) => a.type === 'expense') as AccountRow[];
-  }, [accounts]);
-
-  useEffect(() => {
-    if (!bankTxn) return;
-    setMemo(bankTxn.description || (bankTxn as any).reference || '');
-  }, [bankTxn]);
-
-  useEffect(() => {
-    const init = async () => {
-      if (!workspaceId) return;
-      if (expenseAccountId) return;
-      try {
-        const ws = await getWorkspaceSettings(workspaceId);
-        if (ws.default_expense_account_id) setExpenseAccountId(ws.default_expense_account_id);
-        else if (expenseAccounts.length) setExpenseAccountId(expenseAccounts[0].id);
-      } catch {
-        if (expenseAccounts.length) setExpenseAccountId(expenseAccounts[0].id);
-      }
-    };
-    init();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspaceId, expenseAccounts]);
-
-  const postToLedger = async () => {
-    if (!workspaceId || !bankTxn) return;
-    if (!expenseAccountId) {
-      alert('Select an expense account.');
-      return;
-    }
-
-    try {
-      setPosting(true);
-
-      const taxYearId = await getDefaultTaxYearId(workspaceId);
-      const ws = await getWorkspaceSettings(workspaceId);
-      if (!ws.default_bank_account_id) throw new Error('workspace_settings.default_bank_account_id is not set.');
-
-      const counterpartyId = await upsertCounterparty(workspaceId, (bankTxn as any).counterparty ?? null);
-
-      const { data: userRes } = await supabase.auth.getUser();
-      const userId = userRes.user?.id ?? null;
-
-      const header = {
-        workspace_id: workspaceId,
-        batch_id: null,
-        txn_date: bankTxn.booked_date,
-        txn_type: 'bank',
-        description: memo || bankTxn.description || (bankTxn as any).reference || null,
-        counterparty_id: counterpartyId,
-        invoice_number: null,
-        currency: (bankTxn as any).currency,
-        status,
-        posted_at: status === 'posted' ? new Date().toISOString() : null,
-        posted_by: status === 'posted' ? userId : null,
-        created_at: new Date().toISOString(),
-        bank_transaction_id: bankTxn.id,
-        tax_year_id: taxYearId,
-      };
-
-      const { data: txn, error: txnErr } = await supabase
-        .from('transactions')
-        .insert([header])
-        .select('id')
-        .single();
-
-      if (txnErr) throw txnErr;
-
-      const amount = Number(bankTxn.amount);
-
-      // line.amount convention: >0 = Debit, <0 = Credit in your UI
-      const expenseLineAmount = amount < 0 ? Math.abs(amount) : -Math.abs(amount);
-      const bankLineAmount = -expenseLineAmount;
-
-      const lines = [
-        {
-          workspace_id: workspaceId,
-          transaction_id: txn.id,
-          line_no: 1,
-          account_id: expenseAccountId,
-          cost_center_id: ws.default_cost_center_id,
-          trip_id: null,
-          vat_code_id: ws.default_vat_code_id,
-          net_amount: expenseLineAmount,
-          vat_amount: 0,
-          amount: expenseLineAmount,
-          memo: memo || null,
-          tax_year_id: taxYearId,
-        },
-        {
-          workspace_id: workspaceId,
-          transaction_id: txn.id,
-          line_no: 2,
-          account_id: ws.default_bank_account_id,
-          cost_center_id: null,
-          trip_id: null,
-          vat_code_id: null,
-          net_amount: bankLineAmount,
-          vat_amount: 0,
-          amount: bankLineAmount,
-          memo: (bankTxn as any).reference || null,
-          tax_year_id: taxYearId,
-        },
-      ];
-
-      const { error: linesErr } = await supabase.from('transaction_lines').insert(lines);
-      if (linesErr) throw linesErr;
-
-      const { error: updErr } = await supabase
-        .from('bank_transactions')
-        .update({ status: 'matched', matched_amount: Math.abs(amount) })
-        .eq('id', bankTxn.id)
-        .eq('workspace_id', workspaceId);
-
-      if (updErr) throw updErr;
-
-      alert('Posted.');
-      await onChanged();
-    } catch (e: any) {
-      console.error(e);
-      alert('Posting failed: ' + (e?.message || 'Unknown error'));
-    } finally {
-      setPosting(false);
-    }
-  };
-
-  const mark = async (s: 'private' | 'excluded') => {
-    if (!workspaceId || !bankTxn) return;
-    try {
-      setPosting(true);
-      await setBankTxnStatus(workspaceId, bankTxn.id, s);
-      await onChanged();
-    } catch (e: any) {
-      console.error(e);
-      alert('Update failed: ' + (e?.message || 'Unknown error'));
-    } finally {
-      setPosting(false);
-    }
-  };
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Reconcile bank transaction" size="xl">
-      {bankTxn && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3 text-sm">
-            <div>
-              <div className="text-gray-600">Date</div>
-              <div className="text-gray-900">{new Date(bankTxn.booked_date).toLocaleDateString()}</div>
-            </div>
-            <div>
-              <div className="text-gray-600">Amount</div>
-              <div className="text-gray-900 font-medium">
-                {bankTxn.amount.toFixed(2)} {(bankTxn as any).currency}
-              </div>
-            </div>
-            <div>
-              <div className="text-gray-600">Counterparty</div>
-              <div className="text-gray-900">{(bankTxn as any).counterparty || '-'}</div>
-            </div>
-          </div>
-
-          <Input label="Memo / Description" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="What is this payment for?" />
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Expense account</label>
-            <select className="w-full border rounded px-3 py-2 text-sm" value={expenseAccountId} onChange={(e) => setExpenseAccountId(e.target.value)}>
-              <option value="">Select expense account...</option>
-              {expenseAccounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} - {a.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Posting status</label>
-            <select className="w-full border rounded px-3 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value as any)}>
-              <option value="posted">Posted (shows in P&L)</option>
-              <option value="draft">Draft</option>
-            </select>
-          </div>
-
-          <div className="flex flex-wrap gap-3 pt-2 border-t">
-            <Button onClick={postToLedger} disabled={posting || !expenseAccountId}>
-              {posting ? 'Posting...' : 'Post to ledger'}
-            </Button>
-
-            <Button variant="secondary" onClick={() => mark('private')} disabled={posting}>
-              Mark Private
-            </Button>
-
-            <Button variant="secondary" onClick={() => mark('excluded')} disabled={posting}>
-              Exclude
-            </Button>
-
-            <div className="ml-auto">
-              <Button variant="secondary" onClick={onClose} disabled={posting}>
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </Modal>
-  );
+type Props={isOpen:boolean;onClose:()=>void;bankTxn:BankTransaction|null;workspaceId:string|null;onChanged:()=>Promise<void>|void};
+type Candidate={kind:'transaction'|'payment'|'invoice';id:string;date:string;label:string;amount:number;currency:string;score:number};
+const navigate=(path:string)=>{window.history.pushState({},'',path);window.dispatchEvent(new PopStateEvent('popstate'));};
+export function ReconcileModal({isOpen,onClose,bankTxn,workspaceId,onChanged}:Props){
+ const {accounts,workspace,workspaceSettings}=useApp();
+ const [account,setAccount]=useState(''),[candidates,setCandidates]=useState<Candidate[]>([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[category,setCategory]=useState('private'),[note,setNote]=useState(''),[classification,setClassification]=useState<{category:string;note:string;target_type:string}|null>(null);
+ const ledgerAccounts=accounts.filter(a=>a.workspace_id===workspaceId&&a.is_active&&['asset','liability'].includes(a.type));
+ useEffect(()=>{setAccount(workspaceSettings?.workspace_id===workspaceId?workspaceSettings.default_bank_account_id||'':'');setCandidates([]);setError('');setCategory('private');setNote('');setClassification(null);},[bankTxn?.id,workspaceId]);
+ useEffect(()=>{let active=true;if(!bankTxn||!account||!workspaceId||bankTxn.status!=='unreconciled')return;setLoading(true);setError('');setCandidates([]);void supabase.rpc('bank_match_candidates',{p_bank_id:bankTxn.id,p_account_id:account}).then(({data,error})=>{if(!active)return;setLoading(false);if(error)setError(error.message.includes('Could not find the function')?'Bank reconciliation needs activation. Run the supplied 118 SQL install file in Supabase.':error.message);else setCandidates(data||[]);});return()=>{active=false;};},[bankTxn?.id,account,workspaceId]);
+ useEffect(()=>{let active=true;if(bankTxn&&bankTxn.status!=='unreconciled')void supabase.from('bank_reconciliations').select('category,note,target_type').eq('bank_transaction_id',bankTxn.id).eq('workspace_id',workspaceId!).maybeSingle().then(({data})=>{if(active)setClassification(data);});return()=>{active=false;};},[bankTxn?.id,workspaceId]);
+ const reconcile=async(kind:string,target:string|null=null)=>{
+  if(!bankTxn)return;setBusy(true);setError('');try{const {error}=await supabase.rpc('reconcile_bank_line',{p_bank_id:bankTxn.id,p_kind:kind,p_target_id:target,p_account_id:account||null,p_category:category,p_note:note.trim()||null});if(error)throw error;await onChanged();}catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ };
+ return <Modal isOpen={isOpen} onClose={onClose} title="Reconcile bank transaction" size="xl">{bankTxn&&<div className="space-y-5">
+ <div className="rounded-lg bg-gray-50 p-3"><p className="font-semibold">{bankTxn.booked_date} · {Number(bankTxn.amount).toFixed(2)} {bankTxn.currency}</p><p>{bankTxn.counterparty}</p><p className="text-sm">{bankTxn.description}</p><p className="text-sm text-gray-500">{bankTxn.reference}</p></div>
+ {error&&<p role="alert" className="rounded bg-amber-50 p-3 text-sm">{error}</p>}
+ {bankTxn.status!=='unreconciled'?<div><p>Status: {bankTxn.status}</p>{classification&&<p>{classification.category?.replace(/_/g,' ')} · {classification.note}</p>}<p className="text-sm text-gray-500">This line has already been reconciled.</p></div>:<>
+ <label className="block text-sm font-medium">Ledger account for this bank<select className="mt-1 w-full rounded border p-2" value={account} onChange={e=>setAccount(e.target.value)}><option value="">Choose bank / clearing account</option>{ledgerAccounts.map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select></label>
+ <div><h3 className="font-semibold">Suggested matches</h3><p className="text-sm text-gray-500">Compare amount, date and reference. Confirm a match to link existing evidence. Invoice payments update the receivables balance; they do not create a second revenue booking.</p>
+ {loading?<p className="py-3">Finding matches…</p>:candidates.length?<div className="max-h-72 overflow-auto divide-y">{candidates.map(c=><div key={`${c.kind}:${c.id}`} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{c.label}</p><p className="text-sm text-gray-500">{c.date} · {c.kind==='invoice'?'Open invoice balance':c.kind==='payment'?'Already recorded payment':'Posted ledger booking'} · {Number(c.amount).toFixed(2)} {c.currency}</p></div><Button disabled={busy} onClick={()=>void reconcile(c.kind,c.id)}>{c.kind==='invoice'?'Record this payment':'Confirm match'}</Button></div>)}</div>:<p className="py-3 text-sm text-gray-500">{account?'No matching posted bookings or customer payments found.':'Choose the bank ledger account to find matches.'}</p>}
+ </div>
+ {Number(bankTxn.amount)<0&&<div className="border-t pt-4"><Button variant="secondary" disabled={busy} onClick={()=>{onClose();navigate(`/new-expense?bank=${encodeURIComponent(bankTxn.id)}`);}}>Create expense from this line</Button><p className="mt-2 text-sm text-gray-500">Review supplier, business purpose, VAT and any private share before posting. The expense and bank match save together.</p></div>}
+ <div className="border-t pt-4 space-y-3"><h3 className="font-semibold">Classify without a business expense</h3><select aria-label="Bank line classification" className="w-full rounded border p-2" value={category} onChange={e=>setCategory(e.target.value)}><option value="private">Private payment / receipt</option>{workspace?.country==='AT'&&Number(bankTxn.amount)>0&&<><option value="family_allowance">Familienbeihilfe / Kinderbeihilfe · private, tax-exempt</option><option value="childcare_allowance">Kinderbetreuungsgeld / Karenz · private, tax-exempt</option></>}<option value="internal_transfer">Transfer between own accounts</option><option value="card_settlement">Credit card settlement</option><option value="other_excluded">Other exclusion</option></select>
+ <Input label="Reason / note" value={note} onChange={e=>setNote(e.target.value)} placeholder="Explain transfers and exclusions"/>
+ <p className="text-sm text-gray-500">Private classifications stay outside business revenue, expenses and VAT. Transfers and card settlements need their corresponding account movement; exclusion alone does not post it.</p>
+ <Button variant="secondary" disabled={busy||(['internal_transfer','card_settlement','other_excluded'].includes(category)&&!note.trim())} onClick={()=>void reconcile(['private','family_allowance','childcare_allowance'].includes(category)?'private':'excluded')}>{busy?'Saving…':'Save classification'}</Button></div>
+ </>}
+ <div className="flex justify-end"><Button variant="secondary" disabled={busy} onClick={onClose}>Close</Button></div>
+ </div>}</Modal>;
 }

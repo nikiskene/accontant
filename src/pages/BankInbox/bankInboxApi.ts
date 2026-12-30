@@ -16,16 +16,15 @@ export async function loadBankAccounts(workspaceId: string): Promise<BankAccount
 }
 
 export async function loadBankTransactions(workspaceId: string, status: TabKey): Promise<BankTransaction[]> {
-  const { data, error } = await supabase
-    .from('bank_transactions')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .eq('status', status)
-    .order('booked_date', { ascending: false })
-    .limit(1000);
-
-  if (error) throw error;
-  return (data || []) as BankTransaction[];
+  const rows: BankTransaction[] = [];
+  for (let offset=0;;offset+=1000) {
+    const {data,error}=await supabase.from('bank_transactions').select('*')
+      .eq('workspace_id',workspaceId).eq('status',status)
+      .order('booked_date',{ascending:false}).order('id').range(offset,offset+999);
+    if(error)throw error;
+    rows.push(...(data||[]) as BankTransaction[]);
+    if(!data||data.length<1000)return rows;
+  }
 }
 
 export async function getDefaultTaxYearId(workspaceId: string): Promise<string> {
