@@ -63,7 +63,9 @@ export function StatementImports(){
   if(!selected||selected.status==='imported')return Promise.resolve();
   const statementId=selected.id,company=workspaceId;setRows(current=>current.map(r=>r.id===row.id?{...r,...changes}:r));setSaving(value=>value+1);
   const task=pendingSave.current.then(async()=>{
-   const {error}=await supabase.from('bank_statement_rows').update(changes).eq('id',row.id).eq('statement_import_id',statementId).eq('workspace_id',company!);
+   const next={...row,...changes};
+   const payload={booked_date:next.booked_date,description:next.description,counterparty:next.counterparty,amount:next.amount,currency:next.currency,classification:next.classification,review_status:next.review_status,review_note:next.review_note};
+   const {error}=await supabase.from('bank_statement_rows').update(payload).eq('id',row.id).eq('statement_import_id',statementId).eq('workspace_id',company!);
    if(error)throw error;
    failedRows.current.delete(row.id);
    if(activeStatement.current===statementId)setSelected(current=>current?.id===statementId?{...current,status:'needs_review'}:current);
