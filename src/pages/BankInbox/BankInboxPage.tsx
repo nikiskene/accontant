@@ -61,7 +61,7 @@ export function BankInbox() {
           <h1 className="text-3xl font-bold text-gray-900">Bank Inbox</h1>
           <p className="text-gray-600 mt-1">Reconcile imported bank transactions</p>
         </div>
-        <Button onClick={() => setShowImport(true)}>Import CSV</Button>
+        <div className="flex gap-2"><Button variant="secondary" onClick={()=>{window.history.pushState({},'','/statement-imports');window.dispatchEvent(new PopStateEvent('popstate'));}}>Upload monthly PDF</Button><Button onClick={() => setShowImport(true)}>Import CSV</Button></div>
       </div>
 
       <div className="bg-white rounded-lg shadow">
