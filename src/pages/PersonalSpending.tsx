@@ -14,6 +14,7 @@ const check = (error: { message: string } | null) => { if (error) throw new Erro
 export function PersonalSpending() {
   const { user } = useApp();
   const fileInput = useRef<HTMLInputElement>(null);
+  const pauseExtraction = useRef(false);
   const [imports, setImports] = useState<Statement[]>([]), [rows, setRows] = useState<SpendingRow[]>([]), [insights, setInsights] = useState<Insight[]>([]);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear())), [month, setMonth] = useState(''), [currency, setCurrency] = useState('');
@@ -108,7 +109,17 @@ export function PersonalSpending() {
     } finally { await load(); }
   }
   async function extract(item: Statement) {
-    try { await invoke({ action: 'extract', import_id: item.id }); setReviewId(item.id); setNotice('Extraction saved. Check dates, amounts, classifications and duplicates against your original statement.'); }
+    pauseExtraction.current = false;
+    try {
+      for (let batch = 0; batch <= 25; batch++) {
+        const result = await invoke({ action: 'extract', import_id: item.id });
+        if (result.complete !== false) { setReviewId(item.id); setNotice('Extraction saved. Check dates, amounts, classifications and duplicates against your original statement.'); return; }
+        await load();
+        if (pauseExtraction.current) { setNotice(`Paused after page ${result.pages_done} of ${result.total_pages}. Choose Continue extraction whenever you are ready; completed batches are saved.`); return; }
+        setBusy(`Extracting pages ${result.next_page}–${Math.min(result.next_page + 19, result.total_pages)} of ${result.total_pages}`);
+      }
+      throw new Error('Extraction paused. Refresh and continue from the saved progress.');
+    }
     finally { await load(); }
   }
   async function saveRow() {
@@ -155,16 +166,16 @@ export function PersonalSpending() {
 
   return <div className="mx-auto max-w-7xl space-y-6">
     <div><h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><BarChart3 className="h-7 w-7 text-blue-600" />Personal Spending</h1><p className="mt-2 text-sm text-gray-600">Your private spending review. Separate from company accounts, tax reports and the selected tax year. Only you can access these statements.</p></div>
-    {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}<p className="mt-1">If the spending tables or function are unavailable, complete the Personal Spending setup first.</p></div>}
+    {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
     {notice && <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
-    {busy && <p role="status" className="text-sm text-blue-700">{busy}… Keep this page open.</p>}
+    {busy && <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-blue-700"><span>{busy}… Keep this page open.</span>{busy.startsWith('Extracting') && <Button size="sm" variant="secondary" onClick={() => { pauseExtraction.current = true; setNotice('Pausing after the current batch finishes. Completed pages will be saved.'); }}>Pause after this batch</Button>}</div>}
     <ReuseBankStatements imports={imports} disabled={!!busy || loading} onUse={id => run('Reusing bank transactions', async () => {
       const { data, error } = await supabase.rpc('personal_spending_reuse_bank_statement', { p_source: id });
       if (error) throw new Error(error.code === 'PGRST202' ? 'Run personal spending SQL 129 to enable reuse of bank statements.' : error.message);
       await load(); setReviewId(data.import_id); setSearch(''); setNotice(data.already_exists ? 'This statement is already in Personal Spending. Opened its existing review without adding rows.' : 'Existing bank transactions added for a separate spending review. No upload or AI extraction was needed.');
     })} />
     <section className={panel}>
-      <h2 className="font-semibold">Upload statements</h2><p className="mt-1 text-sm text-gray-500">Start with your year, then add a statement each month. PDFs: up to 20 pages, 500 transactions and 12 MB each. CSV uses the template below and needs no AI extraction. Uploading alone makes no AI calls.</p>
+      <h2 className="font-semibold">Upload statements</h2><p className="mt-1 text-sm text-gray-500">Start with your year, then add a statement each month. PDFs: up to 500 pages, 5,000 transactions and 12 MB each. Large PDFs are processed automatically in saved batches of up to 20 pages; no manual splitting needed. CSV supports 500 rows using the template below and needs no AI extraction. Uploading alone makes no AI calls.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-sm">Card/account label<input className={field} maxLength={80} placeholder="e.g. Personal Visa" value={account} onChange={e => setAccount(e.target.value)} /></label>
         <label className="grid max-w-full gap-1 text-sm">PDF or CSV statements<input className={`${field} max-w-full`} ref={fileInput} type="file" accept=".pdf,.csv" multiple disabled={!!busy} onChange={e => setFiles(Array.from(e.target.files || []))} /></label>
@@ -176,9 +187,9 @@ export function PersonalSpending() {
     <section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Your statements</h2><Button size="sm" variant="ghost" disabled={!!busy} onClick={() => run('Refreshing statements', load)}>Refresh</Button></div>
       {loading ? <p className="mt-4 text-gray-500">Loading your spending…</p> : !imports.length ? <p className="mt-4 text-sm text-gray-500">Upload your first statement to begin. Nothing here will be posted to your accounts.</p> : <div className="mt-3 max-h-80 divide-y overflow-auto">{imports.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <div className="min-w-0"><p className="break-all text-sm font-medium">{item.file_name}</p><p className="text-xs text-gray-500">{item.account_label} · {item.source_kind === 'bank_statement' ? 'Reused bank upload · ' : ''}{item.status.replace('_', ' ')}{item.statement_from ? ` · ${item.statement_from} – ${item.statement_to}` : ''}</p>{item.error && <p className="max-w-xl text-xs text-red-700">{item.error}</p>}</div>
+        <div className="min-w-0"><p className="break-all text-sm font-medium">{item.file_name}</p><p className="text-xs text-gray-500">{item.account_label} · {item.source_kind === 'bank_statement' ? 'Reused bank upload · ' : ''}{item.status.replace('_', ' ')}{item.statement_from ? ` · ${item.statement_from} – ${item.statement_to}` : ''}</p>{!!item.extraction_total_pages && <p className="mt-1 text-xs text-blue-700">{Math.min((item.extraction_next_page || 1) - 1, item.extraction_total_pages)} / {item.extraction_total_pages} pages saved{item.status === 'uploaded' ? ' · ready to continue' : ''}</p>}{item.error && <p className="max-w-xl text-xs text-red-700">{item.error}</p>}</div>
         <div className="flex flex-wrap gap-2">
-          {['uploaded', 'failed', 'processing'].includes(item.status) && <Button size="sm" disabled={!!busy} onClick={() => run('Extracting statement', () => extract(item))}>{item.status === 'processing' ? 'Recover / retry' : item.status === 'failed' ? 'Retry extraction' : 'Extract'}</Button>}
+          {['uploaded', 'failed', 'processing'].includes(item.status) && <Button size="sm" disabled={!!busy} onClick={() => run('Extracting statement', () => extract(item))}>{item.status === 'processing' ? 'Recover / retry' : (item.extraction_next_page || 1) > 1 ? 'Continue extraction' : item.status === 'failed' ? 'Retry extraction' : 'Extract'}</Button>}
           {['needs_review', 'confirmed'].includes(item.status) && <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => { setReviewId(item.id); setSearch(''); }}>{item.status === 'confirmed' ? 'View / correct' : 'Review'}</Button>}
           <Button size="sm" variant="ghost" disabled={!!busy} aria-label={`Open ${item.file_name}`} onClick={() => run('Opening statement', () => openStatement(item))}><ExternalLink className="h-4 w-4" /></Button>
           <Button size="sm" variant="ghost" disabled={!!busy || item.status === 'processing'} aria-label={`Delete ${item.file_name}`} onClick={() => run('Deleting statement', () => removeStatement(item))}><Trash2 className="h-4 w-4 text-red-600" /></Button>
@@ -204,7 +215,7 @@ export function PersonalSpending() {
       <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="h-5 w-5 text-blue-600" />Your spending review · {period}</h2>
       <label className="mt-4 grid gap-2 text-sm">What would you like to improve?<textarea className={field} rows={2} maxLength={2000} value={goals} onChange={e => setGoals(e.target.value)} placeholder="For example: keep family travel, reduce unused subscriptions, understand dining costs." /></label>
       <div className="mt-3 flex flex-wrap gap-3"><Button disabled={!!busy || !summary.transaction_count || loading} onClick={() => run('Preparing your spending review', generateInsights)}><Sparkles className="mr-2 inline h-4 w-4" />{fresh && goals === savedGoals ? 'Open saved analysis' : 'Analyze this period'}</Button><Button variant="secondary" disabled={!!busy || goals === savedGoals} onClick={() => run('Saving goals', async () => { await saveGoals(); setNotice('Goals saved.'); })}>Save goals</Button></div>
-      <p className="mt-3 text-xs text-gray-500">AI receives spending aggregates and merchant names for advice. Saved analysis is reused until relevant data or goals change. Last 30 days: {usage.calls}/60 AI attempts · {usage.input.toLocaleString()} input and {usage.output.toLocaleString()} output tokens recorded. Also limited to 20 attempts per 24 hours. CSV imports do not count.</p>
+      <p className="mt-3 text-xs text-gray-500">AI receives spending aggregates and merchant names for advice. Saved analysis is reused until relevant data or goals change. Last 30 days: {usage.calls}/300 AI attempts · {usage.input.toLocaleString()} input and {usage.output.toLocaleString()} output tokens recorded. Also limited to 100 attempts per 24 hours. CSV imports do not count.</p>
       {insight && <div className="mt-5 space-y-4 border-t pt-5">{!fresh && <p className="rounded bg-amber-50 p-3 text-sm text-amber-800">This saved analysis may be out of date. Analyze this period again to reflect the latest data and goals.</p>}<p className="text-xs text-gray-500">Saved {new Date(insight.created_at).toLocaleString()}</p><p className="text-sm text-gray-800">{insight.content.summary}</p><ul className="list-disc space-y-2 pl-5 text-sm">{insight.content.observations.map((text, i) => <li key={i}>{text}</li>)}</ul><div className="grid gap-3 md:grid-cols-3">{insight.content.suggestions.map((s, i) => <div key={i} className="rounded-lg bg-blue-50 p-4"><h3 className="text-sm font-semibold">{s.title}</h3><p className="mt-2 text-xs text-gray-600">{s.evidence}</p><p className="mt-2 text-sm">{s.action}</p>{s.potential_monthly_saving !== null && <p className="mt-2 text-xs text-blue-800">Optional scenario: {money(s.potential_monthly_saving, currency)}/month</p>}</div>)}</div><ul className="list-disc space-y-1 pl-5 text-xs text-gray-500">{insight.content.limitations.map((text, i) => <li key={i}>{text}</li>)}</ul></div>}
     </section>
     <section className={panel}>
