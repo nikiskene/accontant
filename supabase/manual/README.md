@@ -99,6 +99,8 @@ Verified on 12 August 2026:
 
 ## Deliberately deferred
 
+Personal Spending: run [`128_personal_spending.sql`](./128_personal_spending.sql) once to add owner-only personal statements and analysis. Follow [`docs/personal-spending.md`](../../docs/personal-spending.md) for function deployment and manual checks. This module is separate from accounting and tax reports.
+
 - Accountant/auditor review of the repaired UAE trip postings.
 - Removal or reversal of the 16 incomplete transaction headers.
 - Enforcement of period locks inside non-trip posting functions.
