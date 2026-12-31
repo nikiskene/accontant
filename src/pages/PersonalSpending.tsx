@@ -3,6 +3,7 @@ import { BarChart3, Upload, Sparkles, Download, ExternalLink, Trash2, CheckCircl
 import { supabase } from '../lib/supabase';
 import { useApp } from '../contexts/AppContext';
 import { Button } from '../components/Button';
+import { ReuseBankStatements } from '../features/spending/ReuseBankStatements';
 import { analysisPayload, categories, kinds, spendingHash, summarize, validDate, type Insight, type SpendingRow, type Statement } from '../../supabase/functions/_shared/personal-spending';
 
 const field = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm disabled:opacity-50';
@@ -127,15 +128,22 @@ export function PersonalSpending() {
     await load();
   }
   async function openStatement(item: Statement) {
-    const { data, error } = await supabase.storage.from('personal-spending').createSignedUrl(item.file_path, 120); check(error);
+    let bucket = 'personal-spending', path = item.file_path;
+    if (item.source_kind === 'bank_statement') {
+      if (!item.source_bank_import_id) throw new Error('The original bank statement is no longer available. Your spending snapshot is still saved.');
+      const { data: original, error } = await supabase.from('bank_statement_imports').select('file_path').eq('id', item.source_bank_import_id).single(); check(error);
+      if (!original?.file_path) throw new Error('The original file is unavailable or you no longer have permission to view it.');
+      bucket = 'finance-documents'; path = original.file_path;
+    }
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120); check(error);
     const a = document.createElement('a'); a.href = data!.signedUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.click();
   }
   async function removeStatement(item: Statement) {
-    if (!window.confirm(`Delete “${item.file_name}”, its transactions and saved spending analyses?`)) return;
-    const { error: fileError } = await supabase.storage.from('personal-spending').remove([item.file_path]); check(fileError);
+    if (!window.confirm(item.source_kind === 'bank_statement' ? `Remove “${item.file_name}” from Personal Spending and clear saved spending analyses? The original tax/bank statement will remain unchanged.` : `Delete “${item.file_name}”, its transactions and saved spending analyses?`)) return;
+    if (item.source_kind !== 'bank_statement') { const { error: fileError } = await supabase.storage.from('personal-spending').remove([item.file_path]); check(fileError); }
     const { data, error } = await supabase.from('personal_spending_imports').delete().eq('id', item.id).select('id'); check(error);
     if (!data?.length) throw new Error('Statement is still processing. Wait a few minutes and retry.');
-    setReviewId(''); await load(); setNotice('Statement, transactions and saved analyses deleted.');
+    setReviewId(''); await load(); setNotice(item.source_kind === 'bank_statement' ? 'Spending snapshot and saved analyses removed. The original tax/bank upload was kept.' : 'Statement, transactions and saved analyses deleted.');
   }
   function template() {
     const csv = 'date,merchant,amount,currency,kind,category,description\n2026-01-03,Example grocery shop,42.50,EUR,spend,Groceries,Weekly groceries\n2026-01-05,Example shop,10.00,EUR,refund,Shopping,Purchase refund\n2026-01-10,Card repayment,500.00,EUR,payment,Other,Monthly card settlement\n';
@@ -150,6 +158,11 @@ export function PersonalSpending() {
     {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}<p className="mt-1">If the spending tables or function are unavailable, complete the Personal Spending setup first.</p></div>}
     {notice && <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
     {busy && <p role="status" className="text-sm text-blue-700">{busy}… Keep this page open.</p>}
+    <ReuseBankStatements imports={imports} disabled={!!busy || loading} onUse={id => run('Reusing bank transactions', async () => {
+      const { data, error } = await supabase.rpc('personal_spending_reuse_bank_statement', { p_source: id });
+      if (error) throw new Error(error.code === 'PGRST202' ? 'Run personal spending SQL 129 to enable reuse of bank statements.' : error.message);
+      await load(); setReviewId(data.import_id); setSearch(''); setNotice(data.already_exists ? 'This statement is already in Personal Spending. Opened its existing review without adding rows.' : 'Existing bank transactions added for a separate spending review. No upload or AI extraction was needed.');
+    })} />
     <section className={panel}>
       <h2 className="font-semibold">Upload statements</h2><p className="mt-1 text-sm text-gray-500">Start with your year, then add a statement each month. PDFs: up to 20 pages, 500 transactions and 12 MB each. CSV uses the template below and needs no AI extraction. Uploading alone makes no AI calls.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -163,7 +176,7 @@ export function PersonalSpending() {
     <section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Your statements</h2><Button size="sm" variant="ghost" disabled={!!busy} onClick={() => run('Refreshing statements', load)}>Refresh</Button></div>
       {loading ? <p className="mt-4 text-gray-500">Loading your spending…</p> : !imports.length ? <p className="mt-4 text-sm text-gray-500">Upload your first statement to begin. Nothing here will be posted to your accounts.</p> : <div className="mt-3 max-h-80 divide-y overflow-auto">{imports.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <div className="min-w-0"><p className="break-all text-sm font-medium">{item.file_name}</p><p className="text-xs text-gray-500">{item.account_label} · {item.status.replace('_', ' ')}{item.statement_from ? ` · ${item.statement_from} – ${item.statement_to}` : ''}</p>{item.error && <p className="max-w-xl text-xs text-red-700">{item.error}</p>}</div>
+        <div className="min-w-0"><p className="break-all text-sm font-medium">{item.file_name}</p><p className="text-xs text-gray-500">{item.account_label} · {item.source_kind === 'bank_statement' ? 'Reused bank upload · ' : ''}{item.status.replace('_', ' ')}{item.statement_from ? ` · ${item.statement_from} – ${item.statement_to}` : ''}</p>{item.error && <p className="max-w-xl text-xs text-red-700">{item.error}</p>}</div>
         <div className="flex flex-wrap gap-2">
           {['uploaded', 'failed', 'processing'].includes(item.status) && <Button size="sm" disabled={!!busy} onClick={() => run('Extracting statement', () => extract(item))}>{item.status === 'processing' ? 'Recover / retry' : item.status === 'failed' ? 'Retry extraction' : 'Extract'}</Button>}
           {['needs_review', 'confirmed'].includes(item.status) && <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => { setReviewId(item.id); setSearch(''); }}>{item.status === 'confirmed' ? 'View / correct' : 'Review'}</Button>}
