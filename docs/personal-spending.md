@@ -67,3 +67,11 @@ Use ISO dates, positive decimal-point amounts with at most two decimals, a singl
 9. Try a password-protected PDF or malformed CSV. Confirm it produces a readable error and no confirmed partial import.
 
 This initial release has not been runtime validated. In particular, verify real card-statement extraction, function bundling, owner isolation and mobile usability before relying on its figures.
+
+## Reuse existing tax/bank uploads (SQL 129)
+
+Run `supabase/manual/129_personal_spending_reuse_bank_statements.sql` once after SQL 128. No Edge Function redeployment is needed for this addition. In Personal Spending, open **Choose from tax / bank uploads** and select an already extracted statement. The picker uses existing bank-statement access permissions; the database independently checks access before copying any rows.
+
+The operation creates a private review snapshot from extracted rows, with source statement/row references. It does not duplicate the original PDF, call OpenAI, change tax classifications or create accounting bookings. Reusing the same source or file returns the existing spending import. Business rows start excluded, known internal transfers and card settlements keep their non-spending kinds, other debits start as spending, and incoming amounts start as income. Categories start as Other. Review refunds, unknown rows, cash withdrawals and duplicates before confirming. Tax-side ignored rows are retained because an accounting exclusion is not necessarily a spending exclusion.
+
+Deleting the spending snapshot keeps the original bank statement and file. Opening its source checks current tax-side permissions again. Later tax edits do not sync automatically; the spending snapshot and any spending corrections stay independent. The initial reuse operation supports 1–500 non-zero extracted rows per statement.

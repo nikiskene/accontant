@@ -11,6 +11,9 @@ export type Statement = {
   currency: string | null; statement_from: string | null; statement_to: string | null;
   source_purchase_total: number | null; source_refund_total: number | null;
   notes: string | null; error: string | null; created_at: string;
+  source_kind?: 'upload' | 'bank_statement'; source_bank_import_id?: string | null;
+  file_hash?: string;
+  extraction_next_page?: number; extraction_total_pages?: number | null;
 };
 export type InsightContent = {
   summary: string; observations: string[];
