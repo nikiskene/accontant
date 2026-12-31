@@ -78,6 +78,7 @@ const navItems: NavItem[] = [
   { name: 'Company settings', icon: Settings, path: '/settings', section: 'Accounting' },
   { name: 'Audit Log', icon: FileText, path: '/audit-log', section: 'Accounting' },
   { name: 'Downpayment tracker', icon: ShieldCheck, path: '/private-insolvency', section: 'Private' },
+  { name: 'Personal Spending', icon: WalletCards, path: '/personal-spending', section: 'Private' },
   { name: 'Downpayment tracker', icon: WalletCards, path: '/downpayment-tracker', section: 'Samly' },
 ];
 
@@ -96,6 +97,7 @@ export function Layout({ children }: LayoutProps) {
   }, []);
 
   const currentPath = window.location.pathname;
+  const personalSpending = currentPath === '/personal-spending';
 
   const handleNavigation = (path: string) => {
     window.history.pushState({}, '', path);
@@ -189,10 +191,10 @@ export function Layout({ children }: LayoutProps) {
 
               <div className="flex items-center gap-2 sm:gap-3">
               {samlyAccount && user && <SamlyFirstUseTour userId={user.id} onNavigate={handleNavigation} />}
-              {workspaces.length > 0 && <Select value={workspaceId || ''} onChange={(e) => selectWorkspace(e.target.value)} className="max-w-[135px] sm:max-w-none sm:min-w-[210px]">
+              {!personalSpending && workspaces.length > 0 && <Select value={workspaceId || ''} onChange={(e) => selectWorkspace(e.target.value)} className="max-w-[135px] sm:max-w-none sm:min-w-[210px]">
                 {workspaces.map(company => <option key={company.id} value={company.id}>{company.trade_name || company.legal_name}</option>)}
               </Select>}
-              {currentPath!=='/austrian-declaration' && taxYears.length > 0 && (
+              {!personalSpending && currentPath!=='/austrian-declaration' && taxYears.length > 0 && (
                 <div className="hidden items-center gap-2 sm:flex">
                   <span className="text-sm text-gray-600 hidden lg:inline">Tax Year:</span>
                   <Select
@@ -213,7 +215,7 @@ export function Layout({ children }: LayoutProps) {
           </header>
 
           <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
-            {!hasWorkspaceAccess && (
+            {!personalSpending && !hasWorkspaceAccess && (
               <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                 <div>
