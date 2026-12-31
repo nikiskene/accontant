@@ -12,6 +12,7 @@ import { runReportRpc } from '../utils/reportRpc';
 import { exportRowsToCSV } from '../utils/exportCsv';
 import { exportPLPdf } from '../utils/exportPLPdf';
 import { exportBSPdf } from '../utils/exportBSPdf';
+import {VatHistoricalReview} from '../features/receipts/VatHistoricalReview';
 
 export function Reports() {
   const { workspaceId, workspace, workspaces, selectWorkspace, taxYearId } = useApp() as any;
@@ -81,8 +82,9 @@ export function Reports() {
   const displayHeader = (key: string) => /amount|balance|debit|credit/i.test(key) && currency ? `${key.replace(/_/g, ' ')} (${currency})` : key.replace(/_/g, ' ');
 
   const formatValue = (value: any, key = '') => {
-    if(['code','sort_order','level'].includes(key))return value==null?'-':String(value);
+    if(['code','sort_order','level','review_allocations','unconverted_allocations'].includes(key))return value==null?'-':String(value);
     if (value === null || value === undefined) return '-';
+    if(key==='vat_rate')return (Number(value)*100).toLocaleString(undefined,{maximumFractionDigits:2})+'%';
 
     const num = Number(value);
 
@@ -120,6 +122,7 @@ export function Reports() {
             <option value="balance_sheet">Balance Sheet</option>
             <option value="trial_balance">Trial Balance</option>
             <option value="vat_summary">VAT Summary</option>
+            <option value="vat_review">VAT Recovery Review</option>
           </Select>
 
           <Input
@@ -169,13 +172,14 @@ export function Reports() {
                 </Button>
               )}
 
-              <Button variant="secondary" onClick={() => exportRowsToCSV(reportType, reportData, { legalName: activeCompany?.legal_name || 'Company', currency, credentials })}>
+              {reportType!=='vat_review'&&<Button variant="secondary" onClick={() => exportRowsToCSV(reportType, reportData, { legalName: activeCompany?.legal_name || 'Company', currency, credentials })}>
                 Export CSV
-              </Button>
+              </Button>}
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {reportType==='vat_summary'&&<div className="px-6 py-3 bg-blue-50 text-sm text-gray-700">Receipt amounts are original document allocations converted to company currency (before private / deductibility reductions). Posted input and output VAT come separately from ledger movements, not estimated from receipt rates. A dash means no linked receipt data. Unallocated tax and unconverted receipts require review. This is not a VAT declaration.</div>}
+          {reportType==='vat_review'?<VatHistoricalReview key={`${workspaceId}:${generatedPeriod?.from}:${generatedPeriod?.to}:${request.current}`} rows={reportData} legalName={activeCompany?.legal_name||'Company'} currency={currency}/>:<div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -202,7 +206,7 @@ export function Reports() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -214,3 +218,4 @@ export function Reports() {
     </div>
   );
 }
+

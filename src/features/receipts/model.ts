@@ -1,5 +1,5 @@
 export interface Allocation {
- description_inherited?: boolean; restaurant_part?: '20'|'10'|'tip';
+ vat_recovery_confirmed?: boolean; reverse_charge_confirmed?: boolean; description_inherited?: boolean; restaurant_part?: '20'|'10'|'tip';
  account_id: string; vat_code_id: string; description: string; gross: number; tax: number; tax_rate: number;
  private_percent: number; deductible_percent: number; vat_recovery_percent: number;
 }
@@ -14,7 +14,11 @@ export interface Receipt {
  filename: string|null; file_path: string|null; duplicate_status: string; review_reasons: string[];
  failure_reason: string|null; confidence: Record<string,number>; transaction_id: string|null; extraction?: Record<string,unknown>;
 }
-export const emptyLine = (): Allocation => ({account_id:'',vat_code_id:'',description:'',gross:0,tax:0,tax_rate:0,private_percent:0,deductible_percent:100,vat_recovery_percent:0});
+export const isSelfAssessedVat=(code?:string)=>code==='AT-RC-IN20'||code==='AT-IG-IN20';
+export const invoiceVatFromGross=(gross:number,rate:number,code?:string)=>isSelfAssessedVat(code)?0:Math.round(gross*rate/(100+rate)*100)/100;
+export const freshVatReview=(booking:Booking):Booking=>({...booking,lines:booking.lines.map(l=>({...l,vat_recovery_confirmed:false,reverse_charge_confirmed:false}))});
+export const needsVatDecision=(line:Allocation,rate=0)=>line.tax>0||line.tax_rate>0||rate>0;
+export const emptyLine = (): Allocation => ({account_id:'',vat_code_id:'',description:'',gross:0,tax:0,tax_rate:0,private_percent:0,deductible_percent:100,vat_recovery_percent:0,vat_recovery_confirmed:false,reverse_charge_confirmed:false});
 export function bookingFor(r: Receipt): Booking {
  return {counter_account_id:'',vat_account_id:'',private_account_id:'',nondeductible_account_id:'',fx_rate:0,tax_reason:'',duplicate_override_reason:'',...r.booking,lines:r.booking.lines?.length?r.booking.lines:[{...emptyLine(),gross:Number(r.gross_amount||0)}]};
 }
@@ -24,8 +28,10 @@ export function allocationAmounts(l: Allocation, privateAmountOverride?:number) 
  if(l.gross<0||l.tax<0||l.tax>l.gross||[l.private_percent,l.deductible_percent,l.vat_recovery_percent].some(n=>n<0||n>100))throw new Error('Invalid allocation');
  const privateAmount=privateAmountOverride===undefined?cents(l.gross*l.private_percent/100):privateAmountOverride;
  if(!Number.isFinite(privateAmount)||privateAmount<0||privateAmount>l.gross)throw new Error('Invalid private share');
- const recoverableVat=Math.min(cents(l.tax*(1-l.private_percent/100)*l.vat_recovery_percent/100),cents(l.gross-privateAmount));
- const businessExpense=cents(l.gross-privateAmount-recoverableVat);
+ const assessedVat=l.reverse_charge_confirmed?cents(l.gross*l.tax_rate/100):0;
+ if(l.reverse_charge_confirmed&&(l.tax!==0||privateAmount!==0))throw new Error('Review reverse charge separately; invoice VAT and private share must be zero');
+ const recoverableVat=Math.min(cents((l.tax+assessedVat)*(1-l.private_percent/100)*l.vat_recovery_percent/100),cents(l.gross-privateAmount+assessedVat));
+ const businessExpense=cents(l.gross-privateAmount+assessedVat-recoverableVat);
  const deductible=cents(businessExpense*l.deductible_percent/100);
  return {privateAmount,recoverableVat,businessExpense,deductible,nonDeductible:cents(businessExpense-deductible)};
 }
@@ -64,3 +70,4 @@ export const isUnusedRestaurantLine=(line:Allocation)=>!!line.restaurant_part&&l
 export const bookingForPosting=(booking:Booking):Booking=>({...booking,lines:booking.lines.filter(line=>!isUnusedRestaurantLine(line))});
 
 export function requiresNonCashReview(receipt:Receipt|null){const payment=receipt?.extraction?.payment as {method?:string;review_required?:boolean}|undefined;return !!payment&&(payment.review_required===true||['miles','points','mixed'].includes(payment.method||''));}
+

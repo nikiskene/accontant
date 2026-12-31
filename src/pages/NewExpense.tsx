@@ -8,7 +8,7 @@ import {SupplierDialog} from '../features/suppliers/SupplierDialog';
 import {applySupplierDefaults,hasSupplierDefaults} from '../features/suppliers/defaults';
 import {ReceiptSplitEditor,type ReceiptSplitEditorHandle} from '../features/receipts/ReceiptSplitEditor';
 import {ReceiptPrivateShare} from '../features/receipts/ReceiptPrivateShare';
-import {bookingForPosting,inheritAllocationPurpose,emptyLine,moneyCents,receiptAllocationAmounts,splitMatchesTotal,type Booking} from '../features/receipts/model';
+import {bookingForPosting,freshVatReview,invoiceVatFromGross,inheritAllocationPurpose,emptyLine,receiptAllocationAmounts,splitMatchesTotal,type Booking} from '../features/receipts/model';
 import {receiptRequirements} from '../features/receipts/review';
 import type {Counterparty} from '../lib/types';
 const CURRENCIES=['EUR','AED','USD','GBP','CHF','HKD','CNY'];
@@ -23,7 +23,7 @@ export function NewExpense(){
  const settings=workspaceSettings?.workspace_id===workspaceId?workspaceSettings:null;
  const defaultBooking=(gross=0):Booking=>{
   const code=scopedCodes.find(item=>item.id===settings?.default_vat_code_id);
-  return {lines:[{...emptyLine(),gross,account_id:scopedAccounts.find(item=>item.id===settings?.default_expense_account_id)?.id||'',vat_code_id:code?.id||'',tax_rate:(code?.vat_rate||0)*100}],counter_account_id:scopedAccounts.find(item=>item.id===settings?.default_bank_account_id)?.id||'',vat_account_id:scopedAccounts.find(item=>item.code===(company?.country==='AT'?'2500':company?.country==='AE'?'2210':'')&&item.type==='asset')?.id||'',private_account_id:company?.country==='AT'?scopedAccounts.find(item=>item.code==='9600')?.id||'':'',nondeductible_account_id:'',fx_rate:0,tax_reason:'',duplicate_override_reason:''};
+  return {lines:[{...emptyLine(),gross,account_id:scopedAccounts.find(item=>item.id===settings?.default_expense_account_id)?.id||'',vat_code_id:code?.id||'',tax_rate:(code?.vat_rate||0)*100,tax:invoiceVatFromGross(gross,(code?.vat_rate||0)*100,code?.code)}],counter_account_id:scopedAccounts.find(item=>item.id===settings?.default_bank_account_id)?.id||'',vat_account_id:scopedAccounts.find(item=>item.code===(company?.country==='AT'?'2500':company?.country==='AE'?'2210':'')&&item.type==='asset')?.id||'',private_account_id:company?.country==='AT'?scopedAccounts.find(item=>item.code==='9600')?.id||'':'',nondeductible_account_id:'',fx_rate:0,tax_reason:'',duplicate_override_reason:''};
  };
  const [form,setForm]=useState({date:today(),currency:company?.base_currency||'',description:'',gross:'',invoice:'',costCentre:'',trip:'',category:'other'});
  const [booking,setBooking]=useState<Booking>(()=>defaultBooking());
@@ -59,14 +59,14 @@ export function NewExpense(){
   const key=JSON.stringify([workspaceId,vendorQuery,form.description,form.gross,form.currency]);
   if(key===lastPrefill.current||editingVersion.current>0)return;
   let active=true;const version=editingVersion.current;
-  const timer=window.setTimeout(()=>{lastPrefill.current=key;void supabase.rpc('receipt_prefill',{p_workspace_id:workspaceId,p_vendor:vendorQuery,p_currency:form.currency,p_amount:Number(form.gross),p_description:form.description}).then(({data})=>{if(active&&editingVersion.current===version&&data?.booking){setBooking(current=>({...current,...data.booking,fx_rate:current.fx_rate,duplicate_override_reason:''}));setPrefill('Accounting choices filled from a matching booked expense. Review the current receipt before posting.');}});},300);
+  const timer=window.setTimeout(()=>{lastPrefill.current=key;void supabase.rpc('receipt_prefill',{p_workspace_id:workspaceId,p_vendor:vendorQuery,p_currency:form.currency,p_amount:Number(form.gross),p_description:form.description}).then(({data})=>{if(active&&editingVersion.current===version&&data?.booking){setBooking(current=>freshVatReview({...current,...data.booking,fx_rate:current.fx_rate,duplicate_override_reason:''}));setPrefill('Accounting choices filled from a matching booked expense. Review the current receipt before posting.');}});},300);
   return()=>{active=false;window.clearTimeout(timer);};
  },[workspaceId,vendorQuery,form.description,form.gross,form.currency]);
  const updateFacts=(patch:Partial<typeof form>)=>{
   const identityChange=(patch.gross!==undefined&&patch.gross!==form.gross)||(patch.currency!==undefined&&patch.currency!==form.currency)||(patch.description!==undefined&&patch.description!==form.description);
   if(prefill&&identityChange){setPrefill('');editingVersion.current=0;lastPrefill.current='';setBooking(current=>({...defaultBooking(Number(patch.gross??form.gross)||0),fx_rate:current.fx_rate}));}
   setForm(current=>({...current,...patch}));
-  if(patch.gross!==undefined)setBooking(current=>current.lines.length===1?{...current,lines:[{...current.lines[0],gross:Number(patch.gross)||0,tax:Math.round(((Number(patch.gross)||0)*current.lines[0].tax_rate/(100+current.lines[0].tax_rate))*100)/100}]}:current);
+  if(patch.gross!==undefined)setBooking(current=>current.lines.length===1?{...current,lines:[{...current.lines[0],gross:Number(patch.gross)||0,tax:invoiceVatFromGross(Number(patch.gross)||0,current.lines[0].tax_rate,scopedCodes.find(c=>c.id===current.lines[0].vat_code_id)?.code),vat_recovery_confirmed:false,reverse_charge_confirmed:false}]}:current);
  };
  const pick=(vendor:Counterparty)=>{
   if(vendor.workspace_id!==workspaceId)return;
@@ -87,7 +87,7 @@ export function NewExpense(){
  const needs=receiptRequirements(booking,form.currency,company?.base_currency);
  const matched=splitMatchesTotal(booking.lines,Number(form.gross));
  const errors:Record<string,string>={};
- const accountSelect=(label:string,key:'counter_account_id'|'vat_account_id'|'private_account_id'|'nondeductible_account_id',types:string[])=><Select required label={label} value={booking[key]} onChange={event=>writeBooking({...booking,[key]:event.target.value})}><option value="">Choose account</option>{scopedAccounts.filter(a=>types.includes(a.type)).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select>;
+ const accountSelect=(label:string,key:'counter_account_id'|'vat_account_id'|'private_account_id'|'nondeductible_account_id',types:string[])=><Select required label={label} value={booking[key]} onChange={event=>writeBooking({...booking,[key]:event.target.value})}><option value="">Choose account</option>{scopedAccounts.filter(a=>types.includes(a.type)&&(key!=='vat_account_id'||!['AT','AE'].includes(company?.country||'')||a.code===(company?.country==='AT'?'2500':'2210'))).map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</Select>;
  const submit=async(event:FormEvent)=>{
   event.preventDefault();setError('');setSuccess('');const submittedWorkspace=workspaceId;
   try{
@@ -116,7 +116,7 @@ export function NewExpense(){
  <ReceiptSplitEditor key={`${workspaceId}-${entryVersion}`} ref={splitEditor} booking={booking} purpose={form.description} total={Number(form.gross)} currency={form.currency} country={company?.country} accounts={scopedAccounts.filter(account=>['expense','cogs','asset'].includes(account.type))} codes={scopedCodes} errors={errors} requireVatCode onChange={writeBooking}/>
  <div className="grid sm:grid-cols-2 gap-4">{accountSelect('Paid from / still owed to','counter_account_id',['asset','liability','equity'])}{needs.inputVat&&accountSelect(company?.country==='AT'?'Vorsteuer account':'Input VAT account','vat_account_id',['asset'])}{needs.privateUse&&accountSelect(company?.country==='AT'?'Account for Privatanteil':'Private-share clearing account','private_account_id',['asset','liability','equity'])}{needs.nonDeductible&&accountSelect('Non-deductible business expense account','nondeductible_account_id',['expense'])}
  {needs.exchangeRate&&<Input required type="number" min=".000001" step=".000001" label={`Exchange rate: 1 ${form.currency} = ${company?.base_currency}`} value={booking.fx_rate||''} onChange={e=>writeBooking({...booking,fx_rate:Number(e.target.value)})}/>}</div>
- {(needs.privateUse||needs.nonDeductible||booking.tax_reason)&&<Input label="Additional tax-treatment note (optional)" value={booking.tax_reason} placeholder="Explain the private share, VAT recovery or restricted business deduction" onChange={e=>writeBooking({...booking,tax_reason:e.target.value})}/>}
+ {(needs.explanation||booking.tax_reason)&&<Input label="Additional tax-treatment note (optional)" value={booking.tax_reason} placeholder="Explain the private share, VAT recovery or restricted business deduction" onChange={e=>writeBooking({...booking,tax_reason:e.target.value})}/>}
  <details><summary className="cursor-pointer py-3 text-sm text-blue-700">Cost centre and business trip (optional)</summary><div className="grid sm:grid-cols-2 gap-4"><Select label="Cost centre" value={form.costCentre} onChange={e=>updateFacts({costCentre:e.target.value})}><option value="">None</option>{costCenters.filter(item=>item.workspace_id===workspaceId&&item.is_active).map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</Select><Select label="Business trip" value={form.trip} onChange={e=>updateFacts({trip:e.target.value})}><option value="">Not part of a trip</option>{trips.map(trip=><option key={trip.id} value={trip.id}>{trip.name}</option>)}</Select>{form.trip&&<Select label="Trip expense category" value={form.category} onChange={e=>updateFacts({category:e.target.value})}><option value="other">Other business costs</option><option value="accommodation">Hotel / accommodation</option><option value="meals">Meals</option><option value="incidentals">Incidentals</option></Select>}</div></details>
  {amounts.length>0&&<p className="rounded-lg bg-gray-50 p-3 text-sm">Private {amounts.reduce((sum,item)=>sum+item.privateAmount,0).toFixed(2)} · VAT to reclaim {amounts.reduce((sum,item)=>sum+item.recoverableVat,0).toFixed(2)} · Tax-deductible expense {amounts.reduce((sum,item)=>sum+item.deductible,0).toFixed(2)} · Non-deductible business expense {amounts.reduce((sum,item)=>sum+item.nonDeductible,0).toFixed(2)} {form.currency}</p>}
  {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}{amountError&&<p className="text-red-700">{amountError}</p>}{success&&<p role="status" className="rounded-lg bg-green-50 p-3 text-green-900">{success}</p>}
@@ -127,3 +127,4 @@ export function NewExpense(){
 
  </div>;
 }
+

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import type {Account,Counterparty,VatCode} from '../../lib/types';
-import type {Booking} from '../receipts/model';
+import {invoiceVatFromGross,type Booking} from '../receipts/model';
 
 export interface SupplierExpenseDefaults {
  default_purchase_vat_code_id:string|null;
@@ -42,8 +42,9 @@ export function applySupplierDefaults(booking:Booking,supplier:Counterparty,work
    const rate=vat?vat.vat_rate*100:line.tax_rate;
    return {...line,account_id:account&&(single||!line.account_id)?account.id:line.account_id,
     vat_code_id:vat?.id||line.vat_code_id,tax_rate:rate,
-    tax:vat?Math.round(line.gross*rate/(100+rate)*100)/100:line.tax,
+    tax:vat?invoiceVatFromGross(line.gross,rate,vat.code):line.tax,vat_recovery_confirmed:false,reverse_charge_confirmed:false,
     private_percent:privateShare??line.private_percent};
   })};
 }
 export const hasSupplierDefaults=(supplier:Counterparty)=>Object.values(supplierDefaults(supplier)).some(value=>value!==null);
+
