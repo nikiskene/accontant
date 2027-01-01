@@ -16,6 +16,7 @@ export function PersonalSpending() {
   const { user } = useApp();
   const fileInput = useRef<HTMLInputElement>(null);
   const pauseExtraction = useRef(false);
+  const initialPeriodSelected = useRef(false);
   const [imports, setImports] = useState<Statement[]>([]), [rows, setRows] = useState<SpendingRow[]>([]), [insights, setInsights] = useState<Insight[]>([]);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear())), [month, setMonth] = useState(''), [currency, setCurrency] = useState('');
@@ -43,6 +44,10 @@ export function PersonalSpending() {
     ]);
     for (const result of results) check(result.error);
     setImports(allImports); setRows(allRows); setInsights((results[1].data || []) as Insight[]);
+    if (!initialPeriodSelected.current && allRows.length) {
+      setYear(allRows.map(r => r.booked_date.slice(0, 4)).sort().reverse()[0]);
+      initialPeriodSelected.current = true;
+    }
     const prefs = results[0].data as { goals: string } | null;
     setGoals(prefs?.goals || ''); setSavedGoals(prefs?.goals || '');
     const jobs = (results[2].data || []) as { input_tokens: number; output_tokens: number }[];
