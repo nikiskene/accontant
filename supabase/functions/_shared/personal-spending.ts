@@ -14,7 +14,31 @@ export type Statement = {
   source_kind?: 'upload' | 'bank_statement'; source_bank_import_id?: string | null;
   file_hash?: string;
   extraction_next_page?: number; extraction_total_pages?: number | null;
+  verification?: { method: string; version: number; page_count: number; row_count: number; balanced_accounts: number; account_count: number; internal_aliases?: string[] } | null;
 };
+export type SpendingRule = { id: string; label: string; pattern: string; match_mode: 'exact' | 'prefix' | 'contains'; match_scope: 'merchant' | 'transaction_text' | 'kind'; applies_to_kind: string; set_category: string | null; set_kind: string | null; set_included: boolean | null };
+export function ruleMatches(rule: Omit<SpendingRule, 'id'>, row: SpendingRow) {
+  if (rule.applies_to_kind !== 'all' && rule.applies_to_kind !== row.kind) return false;
+  const text = (rule.match_scope === 'kind' ? row.kind : rule.match_scope === 'transaction_text' ? `${row.merchant} ${row.description}` : row.merchant).trim().replace(/\s+/g, ' ').toLowerCase();
+  return rule.match_mode === 'exact' ? text === rule.pattern : rule.match_mode === 'prefix' ? text.startsWith(rule.pattern) : text.includes(rule.pattern);
+}
+export function spendingCoverage(imports: Statement[], period: string, currency: string) {
+  const start = `${period.length === 4 ? period + '-01' : period}-01`, end = `${period.length === 4 ? period + '-12' : period}-31`;
+  const relevant = imports.filter(i => i.currency === currency && i.statement_from && i.statement_to && i.statement_from <= end && i.statement_to >= start);
+  const confirmedMonths = new Set<string>();
+  for (const item of relevant.filter(i => i.status === 'confirmed')) {
+    let month = item.statement_from!.slice(0, 7);
+    const last = item.statement_to!.slice(0, 7);
+    for (let count = 0; month <= last && count < 2400; count++) {
+      if (month >= start.slice(0, 7) && month <= end.slice(0, 7)) confirmedMonths.add(month);
+      const date = new Date(`${month}-01T00:00:00Z`); date.setUTCMonth(date.getUTCMonth() + 1); month = date.toISOString().slice(0, 7);
+    }
+  }
+  return { confirmed_statements: relevant.filter(i => i.status === 'confirmed').length, pending_review_statements: relevant.filter(i => i.status === 'needs_review').length,
+    unprocessed_statements: relevant.filter(i => !['confirmed', 'needs_review'].includes(i.status)).length,
+    confirmed_months: [...confirmedMonths].sort(),
+    verified_statements: relevant.filter(i => i.verification?.method === 'n26_text' && i.verification.version >= 2).length, limited_to_confirmed: true };
+}
 export type InsightContent = {
   summary: string; observations: string[];
   suggestions: { title: string; evidence: string; action: string; potential_monthly_saving: number | null }[];
@@ -82,7 +106,7 @@ export function summarize(rows: SpendingRow[], period: string, currency: string)
   };
 }
 
-export function analysisPayload(rows: SpendingRow[], period: string, currency: string, goals: string) {
+export function analysisPayload(rows: SpendingRow[], period: string, currency: string, goals: string, imports: Statement[] = []) {
   const year = period.slice(0, 4);
   const current = summarize(rows, period, currency);
   const previousDate = new Date(`${period.length === 7 ? period : year + '-01'}-01T00:00:00Z`);
@@ -91,7 +115,7 @@ export function analysisPayload(rows: SpendingRow[], period: string, currency: s
   const previous = previousDate.toISOString().slice(0, period.length);
   // Hash all relevant reviewed rows so edits invalidate cached advice, even if totals stay the same.
   const relevant = rows.filter(r => r.currency === currency && (r.booked_date.startsWith(year) || r.booked_date.startsWith(previous))).map(r => ({ id: r.id, date: r.booked_date, merchant: r.merchant, amount: Number(r.amount), kind: r.kind, category: r.category, included: r.included })).sort((a, b) => a.id.localeCompare(b.id));
-  return { summary: { current, previous: summarize(rows, previous, currency), year_to_date: summarize(rows.filter(r => r.booked_date <= (period.length === 7 ? `${period}-31` : `${year}-12-31`)), year, currency), goals }, relevant };
+  return { summary: { current, previous: summarize(rows, previous, currency), year_to_date: summarize(rows.filter(r => r.booked_date <= (period.length === 7 ? `${period}-31` : `${year}-12-31`)), year, currency), coverage: spendingCoverage(imports, period, currency), goals }, relevant };
 }
 
 export async function spendingHash(value: string | ArrayBuffer) {
