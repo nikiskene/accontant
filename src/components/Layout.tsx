@@ -98,6 +98,7 @@ export function Layout({ children }: LayoutProps) {
 
   const currentPath = window.location.pathname;
   const personalSpending = currentPath === '/personal-spending';
+  const nativeHost = !!(window as Window & { webkit?: { messageHandlers?: { samlySession?: unknown } } }).webkit?.messageHandlers?.samlySession;
 
   const handleNavigation = (path: string) => {
     window.history.pushState({}, '', path);
@@ -214,7 +215,7 @@ export function Layout({ children }: LayoutProps) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
+          <main data-samly-main className={`flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 ${nativeHost ? 'lg:pb-24' : 'lg:pb-6'}`}>
             {!personalSpending && !hasWorkspaceAccess && (
               <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
@@ -239,9 +240,19 @@ export function Layout({ children }: LayoutProps) {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(0,0,0,.08)] lg:hidden">
-        {[{name:'Home',icon:Home,path:'/dashboard'},{name:'Sales',icon:ShoppingCart,path:'/sales-documents'},{name:'Costs',icon:Receipt,path:'/new-expense'}].map(item=>{const Icon=item.icon;const active=currentPath===item.path;return <button key={item.path} onClick={()=>handleNavigation(item.path)} className={`flex flex-col items-center gap-1 rounded-lg py-1 text-xs ${active?'text-blue-700':'text-gray-500'}`}><Icon className="h-5 w-5"/><span>{item.path==='/fixed-assets'?t('Anlagevermögen & AfA','Fixed Assets & AfA'):item.path==='/austrian-declaration'?t('Erklärungen','Declarations'):item.name}</span></button>})}
-        <button onClick={()=>setSidebarOpen(true)} className="flex flex-col items-center gap-1 rounded-lg py-1 text-xs text-gray-500"><MoreHorizontal className="h-5 w-5"/><span>More</span></button>
+      <nav data-samly-mobile-nav aria-label="Quick navigation" className={`fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(0,0,0,.08)] ${nativeHost ? '' : 'lg:hidden'}`}>
+        {[
+          { name: t('Start', 'Home'), icon: Home, path: '/dashboard' },
+          { name: t('Verkauf', 'Sales'), icon: ShoppingCart, path: '/sales-documents' },
+          { name: t('Scannen', 'Scan'), icon: Camera, path: '/receipt-scanner' },
+          { name: t('Ausgaben', 'Costs'), icon: Receipt, path: '/new-expense' },
+        ].map(item => {
+          const Icon = item.icon, active = currentPath === item.path, scanner = item.path === '/receipt-scanner';
+          return <button key={item.path} aria-current={active ? 'page' : undefined} aria-label={scanner ? t('Beleg scannen', 'Scan a receipt') : item.name} onClick={() => handleNavigation(item.path)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg py-1 text-xs ${active || scanner ? 'font-semibold text-blue-700' : 'text-gray-500'}`}>
+            <span className={scanner ? 'flex h-7 w-10 items-center justify-center rounded-lg bg-blue-600 text-white' : 'flex h-7 items-center'}><Icon className="h-5 w-5" /></span><span>{item.name}</span>
+          </button>;
+        })}
+        <button onClick={()=>setSidebarOpen(true)} className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg py-1 text-xs text-gray-500"><span className="flex h-7 items-center"><MoreHorizontal className="h-5 w-5"/></span><span>{t('Mehr', 'More')}</span></button>
       </nav>
     </div>
   );

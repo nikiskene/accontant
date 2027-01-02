@@ -26,6 +26,7 @@ struct WorkspaceRoute: Identifiable {
         .init(title: "Transactions", path: "/transactions", icon: "arrow.left.arrow.right"),
         .init(title: "Customers", path: "/customers", icon: "person.2"),
         .init(title: "Reports", path: "/reports", icon: "chart.bar"),
+        .init(title: "Personal spending", path: "/personal-spending", icon: "chart.pie"),
         .init(title: "Companies", path: "/companies", icon: "building.2"),
         .init(title: "My account", path: "/my-account", icon: "person.crop.circle"),
         .init(title: "Company settings", path: "/settings", icon: "gearshape")
@@ -306,6 +307,39 @@ struct ContentView: View {
         replayWelcome = false
         primary.open(path)
     }
+    private func openFooterRoute(_ path: String) {
+        guard primary.path != path else { return }
+        primary.open(path)
+    }
+    private func footerLabel(_ title: String, icon: String, selected: Bool = false, scanner: Bool = false) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: scanner ? .semibold : .regular))
+                .foregroundStyle(scanner ? Color.white : selected ? SamlyStyle.teal : SamlyStyle.ink.opacity(0.65))
+                .frame(width: 40, height: 28)
+                .background(scanner ? SamlyStyle.teal : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+            Text(title).font(.system(size: 11, weight: selected || scanner ? .semibold : .regular))
+                .foregroundStyle(selected || scanner ? SamlyStyle.teal : SamlyStyle.ink.opacity(0.65))
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }.frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
+    }
+    private var quickNavigation: some View {
+        HStack(spacing: 0) {
+            Button { openFooterRoute("/dashboard") } label: { footerLabel("Home", icon: "house", selected: primary.path == "/dashboard") }
+            Button { openFooterRoute("/sales-documents") } label: { footerLabel("Sales", icon: "doc.text", selected: primary.path == "/sales-documents") }
+            Button { openFooterRoute("/receipt-scanner") } label: { footerLabel("Scan", icon: "camera.viewfinder", selected: primary.path == "/receipt-scanner", scanner: true) }
+                .accessibilityLabel("Scan a receipt")
+            Button { openFooterRoute("/new-expense") } label: { footerLabel("Costs", icon: "receipt", selected: primary.path == "/new-expense") }
+            Menu {
+                ForEach(WorkspaceRoute.all) { route in
+                    Button { openFooterRoute(route.path) } label: { Label(route.title, systemImage: route.icon) }
+                }
+            } label: { footerLabel("More", icon: "ellipsis") }
+        }.buttonStyle(.plain).padding(.horizontal, 8).padding(.top, 6)
+            .background(SamlyStyle.canvas)
+            .overlay(alignment: .top) { Divider() }
+            .accessibilityElement(children: .contain).accessibilityLabel("Quick navigation")
+    }
     var body: some View {
         GeometryReader { geometry in
             let supportsDuo = geometry.size.width >= 660 && geometry.size.height >= 600 && !textSize.isAccessibilitySize && !primary.path.hasPrefix("/samly/")
@@ -380,6 +414,9 @@ struct ContentView: View {
                     SamlyAboutView(onWelcome: { showAbout = false; replayWelcome = true }, onOpen: { path in showAbout = false; proceed(path) })
                 }
         }.preferredColorScheme(.light)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if primary.authenticated && !showingWelcome { quickNavigation }
+            }
     }
 }
 

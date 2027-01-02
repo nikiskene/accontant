@@ -1,5 +1,7 @@
 /* Native host screen theme. PDF frames and print output do not inherit this file. */
 @media screen {
+ .samly-app-theme [data-samly-mobile-nav] { display:none!important; }
+ .samly-app-theme [data-samly-main] { padding-bottom:1.5rem!important; }
  html.samly-app-theme { --canvas:#f1f8f5; --ink:#102a2a; --muted:#52665e; --action:#176b57; --border:#d5e4dd; background:var(--canvas); }
  .samly-app-theme body { background:var(--canvas); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
  .samly-app-theme :is(h1,h2,h3) { font-family:ui-rounded,-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:-.025em; }
