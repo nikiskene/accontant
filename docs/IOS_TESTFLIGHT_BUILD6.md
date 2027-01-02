@@ -12,7 +12,7 @@ The existing TestFlight history includes version 1.1 build 2. This release there
 
 ## Build and delivery evidence
 
-Release archive and App Store Connect distribution export succeeded using Xcode 27.3. The exported IPA was verified as cc.samly.app, version 1.1 build 6, and passed codesign verification. Upload through Xcode is in progress; Apple processing and internal-group assignment remain pending.
+Release archive and App Store Connect distribution export succeeded using Xcode 27.3. The exported IPA was verified as cc.samly.app, version 1.1 build 6, and passed codesign verification. Xcode reported upload success. Apple processing is **VALID** and the internal build state is **IN_BETA_TESTING**. Build ID `67e979e6-145d-4734-8184-99a4b9e947c9` is linked to the existing internal group **Samly beta tester**. English TestFlight test notes are saved. The build-upload resource completed with no reported errors or warnings. The accidental 1.0 build 5 was checked and remains outside this group.
 
 Archive: `/Users/iacy/Library/Developer/Xcode/Archives/2027-01-02/Samly-1.1-6-ScannerFooter.xcarchive`.
 

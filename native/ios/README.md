@@ -16,4 +16,4 @@ The canonical Xcode source and this mirror now include a persistent native foote
 
 The live web footer also includes Scan and stays visible inside existing iOS hosts at iPad widths. This delivers the shortcut to existing TestFlight users after an origin reload without waiting for another binary. Mobile browser navigation uses the same five shortcuts; desktop browsers keep their sidebar layout.
 
-Build 6 uses the existing 1.1 version train. Its release status is recorded in `docs/IOS_TESTFLIGHT_BUILD6.md`; the superseded 1.0 build 5 was not distributed. Device and camera checks remain with the owner. The original source-change notes are in `docs/IOS_SCANNER_FOOTER.md`.
+Build 6 uses the existing 1.1 version train and is VALID / IN_BETA_TESTING in the existing Samly beta tester group. Its release evidence is recorded in `docs/IOS_TESTFLIGHT_BUILD6.md`; the superseded 1.0 build 5 was not distributed. Device and camera checks remain with the owner. The original source-change notes are in `docs/IOS_SCANNER_FOOTER.md`.
