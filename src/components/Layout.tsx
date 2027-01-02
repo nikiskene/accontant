@@ -230,7 +230,7 @@ export function Layout({ children }: LayoutProps) {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      <nav data-samly-mobile-nav aria-label="Quick navigation" className={`fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(0,0,0,.08)] ${nativeHost ? '' : 'lg:hidden'}`}>
+      <nav data-samly-mobile-nav aria-label="Quick navigation" style={{ left: sidebar.pinned ? sidebar.width : 0 }} className={`fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(0,0,0,.08)] ${nativeHost ? '' : 'lg:hidden'}`}>
         {[
           { name: t('Start', 'Home'), icon: Home, path: '/dashboard' },
           { name: t('Verkauf', 'Sales'), icon: ShoppingCart, path: '/sales-documents' },

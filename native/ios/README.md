@@ -22,4 +22,4 @@ Build 6 uses the existing 1.1 version train and is VALID / IN_BETA_TESTING in th
 
 The live workspace now has a drag-resizable sidebar at tablet/desktop widths (768 points and above). It snaps to a 68-point icon rail, or an expanded width of 200–320 points. The header toggle switches between icons and full navigation. Hover, keyboard focus or touch-and-hold shows the icon's label; a normal tap still navigates. The choice is saved locally and reused across workspace navigation. Narrow/Duo panes retain the overlay drawer.
 
-Build 7 retains version 1.1 and the native scanner footer from build 6. Its delivery status is in `docs/IOS_TESTFLIGHT_BUILD7.md`.
+Build 7 retains version 1.1 and the native scanner footer from build 6. It is VALID / IN_BETA_TESTING in the existing Samly beta tester group; release evidence is in `docs/IOS_TESTFLIGHT_BUILD7.md`.
