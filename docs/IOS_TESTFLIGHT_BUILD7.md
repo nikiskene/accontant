@@ -13,9 +13,19 @@ The navigation is served by the live Samly service, so earlier installed hosts a
 
 ## Release status
 
-Canonical Xcode project and repository mirror are set to 1.1 (7). Archive, signed export, upload and Apple processing evidence will be recorded here as they complete.
+Canonical Xcode project and repository mirror are set to 1.1 (7). Release archive succeeded with Xcode 27.3. App Store distribution export succeeded; the IPA was verified as cc.samly.app / 1.1 (7), with team Y56U8DFD7X, and passed codesign verification. Upload succeeded. Apple processing is **VALID** and the internal build state is **IN_BETA_TESTING**. Build `b3b9e353-4575-4e78-b831-1eb2b06c03b1` is linked to the existing **Samly beta tester** group, with English test notes saved. The build-upload resource completed with no reported errors or warnings.
+
+Archive: `/Users/iacy/Library/Developer/Xcode/Archives/2027-01-02/Samly-1.1-7-CompactSidebar.xcarchive`.
+
+IPA: `/Users/iacy/Library/CloudStorage/GoogleDrive-iacy.admin@gmail.com/My Drive/05_VIBE Projects/2026/Samly/XCode/samly/AppStore/1.1-build-7/samly.ipa`.
+
+Logs: `/tmp/samly-build7-archive.log`, `/tmp/samly-build7-export.log`, `/tmp/samly-build7-upload.log`.
+
+The sidebar source was deployed to production from commit baba61a794a0d04db559ecf52fdccff4cbaae1ab before TestFlight distribution.
 
 No simulator, browser, camera or device/functional tests are performed; the user will test on iPad. No App Store review submission or public release is included.
+
+The service footer tracks the content area when the sidebar is pinned, so older native hosts and tablet browsers do not place footer buttons underneath the sidebar.
 
 ## Owner checks
 
