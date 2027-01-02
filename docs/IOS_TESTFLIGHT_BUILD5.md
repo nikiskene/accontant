@@ -1,4 +1,4 @@
-# Samly 1.0 (5) — scanner footer release
+# Samly 1.0 (5) — superseded upload
 
 App Store Connect app: 6847578566. Bundle: cc.samly.app. Team: Y56U8DFD7X.
 
@@ -21,8 +21,8 @@ Logs: `/tmp/samly-build5-archive.log`, `/tmp/samly-build5-export.log`, `/tmp/sam
 
 ## Delivery status
 
-Upload is in progress using Xcode's existing account session. Apple processing and TestFlight group availability have not yet been confirmed. No App Store review submission or public release is part of this task.
+Apple accepted this upload and processing reached VALID. It was not added to the internal TestFlight group. The user identified the existing version 1.1 train, so this accidental 1.0 upload is superseded by **1.1 build 6**. Do not distribute build 5. See `docs/IOS_TESTFLIGHT_BUILD6.md`.
 
-## Owner device checks
+## Testing
 
-Install the new build from TestFlight once available. Check footer placement and single-tap scanner access on iPhone/iPad; scan/upload/review a receipt; verify company/trip choice, repeated Scan tap preserving a draft photo, and Duo behavior. Confirm only one footer appears and it clears the home indicator and keyboard.
+Use version **1.1 build 6** for testing. Build 5 remains undistributed and is retained only as upload history.
