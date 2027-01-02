@@ -9,3 +9,11 @@ Build 4 adds native route shortcuts for My account, Trips, Assets/AfA, Austrian 
 The canonical source already contains StoreKit/free-onboarding and account-deletion request integration from the previously prepared build 3. Those source files are retained, including the shared account session, subscription verification service and signup/EULA flow. The archive is signed and uploaded without changing database configuration, live subscription state or company financial data.
 
 User performs hands-on testing. No simulator or UI testing is run for this release. Build/archive/signature verification and upload are part of the explicitly requested TestFlight release. See `docs/IOS_TESTFLIGHT_BUILD4.md` for release status and device checks.
+
+## Scanner footer — unreleased native source
+
+The canonical Xcode source and this mirror now include a persistent native footer: Home, Sales, Scan, Costs and More. Scan opens `/receipt-scanner` directly in the main workspace and leaves the supporting Duo workspace intact. Re-tapping the active route preserves the current scanner/photo instead of reloading it. The native theme hides the web footer and removes its extra bottom padding to avoid duplicate bars.
+
+The live web footer also includes Scan and stays visible inside existing iOS hosts at iPad widths. This delivers the shortcut to existing TestFlight users after an origin reload without waiting for another binary. Mobile browser navigation uses the same five shortcuts; desktop browsers keep their sidebar layout.
+
+No new native build number, archive, signing/export, TestFlight upload or App Store submission was performed for this footer change. Build 4 remains the latest documented native release. Device and camera checks remain with the owner. See `docs/IOS_SCANNER_FOOTER.md`.
