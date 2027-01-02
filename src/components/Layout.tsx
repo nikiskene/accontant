@@ -21,13 +21,15 @@ import {
   Files,
   Home,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShoppingCart,
   ShieldCheck,
   WalletCards,
   Bug,
   type LucideIcon,
 } from 'lucide-react';
-import { Button } from './Button';
+import { SidebarHintButton, SidebarResizeHandle, useSidebarControls } from './SidebarControls';
 import { Select } from './Select';
 import { supabase } from '../lib/supabase';
 import { SamlyFirstUseTour } from './SamlyFirstUseTour';
@@ -86,6 +88,9 @@ export function Layout({ children }: LayoutProps) {
   const {t}=useLanguage();
   const { user, workspace, workspaces, workspaceId, selectWorkspace, taxYears, selectedTaxYearId, setSelectedTaxYearId, hasWorkspaceAccess, signOut } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebar = useSidebarControls();
+  const compact = sidebar.compact;
+  useEffect(() => { if (sidebar.pinned) setSidebarOpen(false); }, [sidebar.pinned]);
   const [samlyAdmin, setSamlyAdmin] = useState(false);
   const [samlyAccount, setSamlyAccount] = useState(false);
   const [samlyFreeSetup, setSamlyFreeSetup] = useState<SamlyFreeSetupUsage | null>(null);
@@ -110,49 +115,38 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-gray-50">
       <div className="flex h-screen overflow-hidden">
         <aside
-          className={`${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-64 bg-black/80 text-white backdrop-blur-sm transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}
+          id="samly-sidebar"
+          style={{ width: sidebar.width }}
+          className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-50 shrink-0 bg-black/80 text-white backdrop-blur-sm ${sidebar.dragging ? '' : 'transition-[width,transform] duration-200'} md:relative md:inset-auto md:translate-x-0`}
         >
-          <div className="flex flex-col h-full">
-            <div className="flex items-center justify-between p-4 border-b border-gray-800">
-              <div>
-                <div className="flex items-center gap-3">
-                  <img src="https://ndktajhxihahgfdcsuij.supabase.co/storage/v1/object/public/homepage-media/samlylogo.webp" alt="Samly logo" className="h-12 w-12 rounded-lg bg-white object-contain p-1" />
-                  <h1 className="text-2xl font-bold tracking-tight">samly</h1>
-                </div>
-              </div>
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="lg:hidden text-gray-400 hover:text-white"
-              >
-                <X className="w-6 h-6" />
-              </button>
+          <div className="flex h-full flex-col overflow-hidden">
+            <div className={`flex items-center border-b border-gray-800 ${compact ? 'justify-center px-2 py-2' : 'justify-between gap-1 px-3 py-3'}`}>
+              {!compact && <div className="flex min-w-0 items-center gap-2">
+                <img src="https://ndktajhxihahgfdcsuij.supabase.co/storage/v1/object/public/homepage-media/samlylogo.webp" alt="Samly logo" className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain p-1" />
+                <h1 className="truncate text-2xl font-bold tracking-tight">samly</h1>
+              </div>}
+              <SidebarHintButton compact={compact} hint={compact ? t('Navigation erweitern', 'Expand navigation') : t('Nur Symbole anzeigen', 'Collapse to icons')} aria-controls="samly-navigation" aria-expanded={!compact} onClick={sidebar.toggle} className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white md:flex">
+                {compact ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+              </SidebarHintButton>
+              <button onClick={() => setSidebarOpen(false)} aria-label={t('Navigation schließen', 'Close navigation')} className="flex min-h-11 min-w-11 items-center justify-center text-gray-400 hover:text-white md:hidden"><X className="h-6 w-6" /></button>
             </div>
-
-            <div className="px-4 py-2"><LanguageSwitcher/></div>
-            <nav className="flex-1 overflow-y-auto p-4">
+            {!compact && <div className="px-4 py-2"><LanguageSwitcher /></div>}
+            <nav id="samly-navigation" aria-label={t('Hauptnavigation', 'Main navigation')} className={`flex-1 overflow-y-auto ${compact ? 'px-2 py-3' : 'p-3'}`}>
               {[...navItems, ...(samlyAdmin ? [{ name: 'Samly customers', icon: Users, path: '/samly-admin', section: 'Samly admin' as const }, { name: 'Feature requests', icon: ClipboardList, path: '/samly/feedback', section: 'Samly admin' as const }, { name: 'Bug reports', icon: Bug, path: '/samly-bug-reports', section: 'Samly admin' as const }] : [])].filter(item => (!item.country || item.country === workspace?.country) && !(samlyAccount && item.path === '/private-insolvency') && !((!samlyAccount || samlyAdmin) && item.path === '/downpayment-tracker')).map((item, index, visible) => {
                 const Icon = item.icon;
-                const isActive = currentPath === item.path;
-                return (
-                  <div key={item.path}>{(index===0||visible[index-1].section!==item.section)&&<p className="px-4 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{item.section}</p>}<button
-                    onClick={() => handleNavigation(item.path)}
-                    className={`flex items-center w-full px-4 py-2.5 rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-blue-600 text-white'
-                        : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5 mr-3" />
-                    <span className="whitespace-nowrap text-sm font-medium xl:text-base">{item.path==='/fixed-assets'?t('Anlagevermögen & AfA','Fixed Assets & AfA'):item.path==='/austrian-declaration'?t('Erklärungen','Declarations'):item.name}</span>
-                  </button></div>
-                );
+                const active = currentPath === item.path || currentPath.startsWith(`${item.path}/`);
+                const label = item.path === '/fixed-assets' ? t('Anlagevermögen & AfA', 'Fixed Assets & AfA') : item.path === '/austrian-declaration' ? t('Erklärungen', 'Declarations') : item.name;
+                const sectionStart = index === 0 || visible[index - 1].section !== item.section;
+                return <div key={item.path}>
+                  {sectionStart && (compact ? <div className="mx-3 my-2 border-t border-gray-700" aria-hidden="true" /> : <p className="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{item.section}</p>)}
+                  <SidebarHintButton compact={compact} hint={label} aria-current={active ? 'page' : undefined} onClick={() => handleNavigation(item.path)} className={`flex min-h-11 w-full items-center rounded-lg transition-colors ${compact ? 'justify-center px-2' : 'gap-3 px-3 py-2.5'} ${active ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}>
+                    <Icon className="h-5 w-5 shrink-0" /><span className={compact ? 'sr-only' : 'min-w-0 truncate text-sm font-medium'}>{label}</span>
+                  </SidebarHintButton>
+                </div>;
               })}
             </nav>
-
-            <div className="p-4 border-t border-gray-800">
-              {samlyFreeSetup && <div className="mb-3 rounded-xl border border-blue-400/30 bg-blue-500/10 p-3 text-sm text-blue-50">
+            <div className={`shrink-0 border-t border-gray-800 ${compact ? 'p-2' : 'p-3'}`}>
+              {samlyFreeSetup && (compact ? <SidebarHintButton compact hint={t('Kostenloses Setup und Abo', 'Free setup and subscription')} onClick={() => handleNavigation('/samly/app')} className="mb-1 flex min-h-11 w-full items-center justify-center rounded-lg text-blue-100 hover:bg-gray-800"><WalletCards className="h-5 w-5" /></SidebarHintButton> : <div className="mb-3 rounded-xl border border-blue-400/30 bg-blue-500/10 p-3 text-sm text-blue-50">
                 <div className="flex items-center justify-between gap-2"><span className="font-semibold">Free setup</span><span className="text-xs text-blue-200">no expiry</span></div>
                 <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[11px] text-blue-100">
                   <span><b className="block text-sm text-white">{Math.max(0, 10 - samlyFreeSetup.usage.customers)}</b>customers</span>
@@ -160,31 +154,27 @@ export function Layout({ children }: LayoutProps) {
                   <span><b className="block text-sm text-white">{Math.max(0, 10 - samlyFreeSetup.usage.receipts)}</b>receipts</span>
                 </div>
                 <button onClick={() => handleNavigation('/samly/app')} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 hover:bg-blue-50">Subscribe</button>
-              </div>}
-              <button onClick={()=>handleNavigation('/my-account')} className="mb-2 w-full rounded-lg px-4 py-3 text-left text-gray-200 hover:bg-gray-800"><span className="block font-semibold">{t('Mein Konto','My account')}</span><span className="block truncate text-xs text-gray-400">{user?.email}</span></button>
-              <Button
-                variant="ghost"
-                className="w-full justify-start text-gray-300 hover:text-white hover:bg-gray-800"
-                onClick={signOut}
-              >
-                <LogOut className="w-5 h-5 mr-3" />
-                Sign Out
-              </Button>
+              </div>)}
+              <SidebarHintButton compact={compact} hint={t('Mein Konto', 'My account')} onClick={() => handleNavigation('/my-account')} className={`mb-1 flex min-h-11 w-full items-center rounded-lg text-left text-gray-200 hover:bg-gray-800 ${compact ? 'justify-center' : 'gap-3 px-3 py-2'}`}>
+                <Users className="h-5 w-5 shrink-0" />{!compact && <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t('Mein Konto', 'My account')}</span><span className="block truncate text-xs text-gray-400">{user?.email}</span></span>}
+              </SidebarHintButton>
+              <SidebarHintButton compact={compact} hint={t('Abmelden', 'Sign out')} onClick={signOut} className={`flex min-h-11 w-full items-center rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white ${compact ? 'justify-center' : 'gap-3 px-3 py-2'}`}><LogOut className="h-5 w-5 shrink-0" />{!compact && <span className="text-sm">Sign Out</span>}</SidebarHintButton>
             </div>
           </div>
+          <SidebarResizeHandle controls={sidebar} label={t('Navigation ziehen oder mit Pfeiltasten verkleinern / erweitern', 'Drag navigation edge or use arrow keys to resize')} />
         </aside>
 
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <header className="bg-white border-b border-gray-200 px-3 py-2 sm:px-4 sm:py-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center">
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="text-gray-600 hover:text-gray-900 lg:hidden"
+                  className="text-gray-600 hover:text-gray-900 md:hidden"
                 >
                   <Menu className="w-6 h-6" />
                 </button>
-                <div className="ml-3 flex items-center gap-2 lg:hidden">
+                <div className="ml-3 flex items-center gap-2 md:hidden">
                   <img src="https://ndktajhxihahgfdcsuij.supabase.co/storage/v1/object/public/homepage-media/samlylogo.webp" alt="Samly logo" className="h-9 w-9 rounded-md bg-white object-contain" />
                   <h2 className="text-lg font-semibold text-gray-900">samly</h2>
                 </div>
@@ -236,7 +226,7 @@ export function Layout({ children }: LayoutProps) {
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
