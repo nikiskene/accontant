@@ -1,5 +1,7 @@
 # Scanner footer and iOS status
 
+These notes describe the initial source change. The subsequent native release is **1.1 build 6**, available in the internal TestFlight group; see `IOS_TESTFLIGHT_BUILD6.md`.
+
 The latest release evidence in `docs/IOS_TESTFLIGHT_BUILD4.md` records Samly 1.0 build 4 as processed and in the internal TestFlight group, uploaded on 2026-12-29. No current App Store review/public-release state was independently fetched for this change. The local canonical Xcode source matched the repository release mirror before editing.
 
 ## Shortcut in the installed app
